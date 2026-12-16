@@ -504,7 +504,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--radius);
   color: var(--bg);
   background: var(--accent);
-  box-shadow: 0 14px 34px rgba(24,26,30,.15);
+  box-shadow: 0 14px 34px rgba(24, 24, 24,.15);
   font-weight: 700;
 }
 .canvas-message {
@@ -595,7 +595,7 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 34px 110px rgba(0,0,0,.5);
   backdrop-filter: blur(18px);
 }
-.course-dialog::backdrop { background: rgba(20, 21, 23, .68); backdrop-filter: blur(4px); }
+.course-dialog::backdrop { background: rgba(24, 24, 24, .68); backdrop-filter: blur(4px); }
 .course-dialog > form {
   position: absolute;
   top: 14px;
@@ -636,7 +636,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--radius);
   color: var(--muted);
   background: color-mix(in srgb, var(--card) 94%, transparent);
-  box-shadow: 0 8px 22px rgba(16, 24, 40, .11);
+  box-shadow: 0 8px 22px rgba(24, 24, 24, .11);
   font-size: 0;
   line-height: 1;
   transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;

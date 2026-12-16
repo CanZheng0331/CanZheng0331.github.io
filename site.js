@@ -369,12 +369,12 @@
     return { top, others, entries };
   }
 
-  function visitorHeatColor(count, maxCount) {
+  function visitorHeatOpacity(count, maxCount) {
     if (!count || !maxCount) {
-      return "rgba(37, 99, 235, 0.18)";
+      return 0.18;
     }
     const intensity = Math.max(0.22, Math.min(1, count / maxCount));
-    return `rgba(37, 99, 235, ${0.28 + intensity * 0.62})`;
+    return 0.28 + intensity * 0.62;
   }
 
   function renderVisitorMap(entries) {
@@ -387,8 +387,8 @@
       const radius = Math.max(4, Math.min(13, 4 + (item.count / maxCount) * 9));
       return `
         <g class="visitor-map-marker">
-          <circle cx="${x}" cy="${y}" r="${radius + 3}" fill="${visitorHeatColor(item.count, maxCount)}"></circle>
-          <circle cx="${x}" cy="${y}" r="${radius}" fill="var(--accent, #2563eb)"></circle>
+          <circle cx="${x}" cy="${y}" r="${radius + 3}" fill="var(--accent)" fill-opacity="${visitorHeatOpacity(item.count, maxCount)}"></circle>
+          <circle cx="${x}" cy="${y}" r="${radius}" fill="var(--accent)"></circle>
           <title>${countryName(item.code)}: ${formatNumber(item.count)}</title>
         </g>
       `;
@@ -419,26 +419,26 @@
     style.id = "visitor-stats-styles";
     style.textContent = `
       .visitor-stats { max-width: 760px; margin: 24px auto 0; }
-      .visitor-panel { background: var(--card, #fff); border: 1px solid var(--border, #d7dde8); border-radius: 8px; box-shadow: var(--shadow-sm, 0 4px 14px rgba(15, 23, 42, 0.08)); color: var(--fg, #0f172a); padding: 18px; text-align: left; }
+      .visitor-panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); color: var(--fg); padding: 18px; text-align: left; }
       .visitor-panel-head { align-items: baseline; display: flex; gap: 12px; justify-content: space-between; font-weight: 800; }
-      .visitor-panel-head small, .visitor-total small, .visitor-note, .visitor-empty { color: var(--muted, #64748b); font-size: 12px; }
+      .visitor-panel-head small, .visitor-total small, .visitor-note, .visitor-empty { color: var(--muted); font-size: 12px; }
       .visitor-layout { align-items: stretch; display: grid; gap: 18px; grid-template-columns: minmax(210px, 0.9fr) minmax(280px, 1.4fr); margin-top: 14px; }
       .visitor-summary { display: flex; flex-direction: column; min-width: 0; }
-      .visitor-total { background: color-mix(in srgb, var(--accent, #2563eb) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 18%, var(--border, #d7dde8)); border-radius: 8px; margin: 0 0 12px; padding: 14px; }
-      .visitor-total span { color: var(--accent, #2563eb); display: block; font-size: 2rem; font-weight: 850; line-height: 1; }
-      .visitor-countries-title { color: var(--muted, #64748b); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; margin: 0 0 8px; text-transform: uppercase; }
+      .visitor-total { background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border)); border-radius: 8px; margin: 0 0 12px; padding: 14px; }
+      .visitor-total span { color: var(--accent); display: block; font-size: 2rem; font-weight: 850; line-height: 1; }
+      .visitor-countries-title { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; margin: 0 0 8px; text-transform: uppercase; }
       .visitor-country-list { display: grid; gap: 6px; }
       .visitor-country-line { align-items: center; display: flex; font-size: 13px; justify-content: space-between; }
-      .visitor-country-line strong { color: var(--accent, #2563eb); }
+      .visitor-country-line strong { color: var(--accent); }
       .visitor-map-wrap { min-width: 0; }
       .visitor-map-title { align-items: baseline; display: flex; justify-content: space-between; margin-bottom: 8px; }
       .visitor-map-title strong { font-size: 12px; }
-      .visitor-map-title span { color: var(--muted, #64748b); font-size: 11px; }
+      .visitor-map-title span { color: var(--muted); font-size: 11px; }
       .visitor-world-map { display: block; height: auto; width: 100%; }
-      .visitor-world-map rect { fill: color-mix(in srgb, var(--accent, #2563eb) 5%, var(--card, #fff)); }
-      .visitor-land { fill: color-mix(in srgb, var(--fg, #0f172a) 13%, transparent); stroke: color-mix(in srgb, var(--fg, #0f172a) 26%, transparent); stroke-linejoin: round; stroke-width: 0.9; }
-      .visitor-map-marker circle:last-child { stroke: var(--card, #fff); stroke-width: 1.8; }
-      .visitor-map-empty { fill: var(--muted, #64748b); font-size: 11px; }
+      .visitor-world-map rect { fill: color-mix(in srgb, var(--accent) 5%, var(--card)); }
+      .visitor-land { fill: color-mix(in srgb, var(--fg) 13%, transparent); stroke: color-mix(in srgb, var(--fg) 26%, transparent); stroke-linejoin: round; stroke-width: 0.9; }
+      .visitor-map-marker circle:last-child { stroke: var(--card); stroke-width: 1.8; }
+      .visitor-map-empty { fill: var(--muted); font-size: 11px; }
       .visitor-note { line-height: 1.45; margin: 12px 0 0; }
       @media (max-width: 720px) { .visitor-layout { grid-template-columns: 1fr; } .visitor-panel { padding: 14px; } }
     `;
