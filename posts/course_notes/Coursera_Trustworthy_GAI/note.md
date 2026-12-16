@@ -18,10 +18,10 @@
   .note-toolbar button.active {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--bg);
   }
   .emph {
-    color: #c62828;
+    color: var(--fg);
     font-weight: 700;
   }
   .example {
