@@ -491,6 +491,7 @@ h3 { letter-spacing: -0.012em; }
 .prose h3 { margin-top: 28px; margin-bottom: 10px; }
 .prose p, .prose li { color: color-mix(in srgb, var(--fg) 91%, var(--muted)); }
 .prose p { max-width: 88ch; }
+.research-detail-page .prose p { max-width: none; }
 .prose ul, .prose ol { padding-left: 1.35rem; }
 .prose li { margin: 0.34em 0; }
 .prose blockquote {
