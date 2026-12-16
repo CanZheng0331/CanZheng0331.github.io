@@ -4,6 +4,8 @@
   const CLOUDFLARE_WEB_ANALYTICS_TOKEN = "64e81903e46f467fa5480cafdebd2e35";
   const VISITOR_STATS_ENDPOINT = "https://canzheng-visitor-counter.zhengcan331.workers.dev";
   const VISITOR_STATS_IGNORE_KEY = "visitor-stats-ignore-token";
+  const LAST_HOME_VISIT_KEY = "visitor-stats-last-home-visit";
+  const HOME_VISIT_WINDOW_MS = 120000;
   const VISITOR_STATS_SINCE = "2026-06-05";
   let readyMarked = false;
   let sharedThemeBound = false;
@@ -260,12 +262,69 @@
     });
   }
 
+  function claimHomeVisit() {
+    // A read/write transaction serializes simultaneous tabs, including the read.
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("homepage-visits", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("visits");
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const tx = db.transaction("visits", "readwrite");
+        db.close();
+        const visits = tx.objectStore("visits");
+        const previous = visits.get(LAST_HOME_VISIT_KEY);
+        let count = false;
+        previous.onsuccess = () => {
+          const now = Date.now();
+          const last = previous.result;
+          count = last === undefined || now < last || now - last >= HOME_VISIT_WINDOW_MS;
+          // A repeat visit also restarts the two-minute inactivity window.
+          visits.put(now, LAST_HOME_VISIT_KEY);
+        };
+        tx.oncomplete = () => resolve(count);
+        tx.onabort = () => reject(tx.error);
+      };
+    });
+  }
+
+  async function initAnalytics() {
+    const map = document.getElementById("visitor-map");
+    if (location.origin !== "https://canzheng0331.github.io") return;
+
+    try {
+      const url = new URL(location.href);
+      if (map && url.searchParams.get("ignore-visits") === "1") {
+        if (!localStorage.getItem(VISITOR_STATS_IGNORE_KEY)) {
+          localStorage.setItem(VISITOR_STATS_IGNORE_KEY, "1");
+        }
+        url.searchParams.delete("ignore-visits");
+        history.replaceState(history.state, "", url);
+      }
+      if (localStorage.getItem(VISITOR_STATS_IGNORE_KEY)) {
+        if (map) map.querySelector("a").textContent = "Visitor statistics (this browser excluded)";
+        return;
+      }
+      if (map) {
+        const count = await claimHomeVisit();
+        if (!count || localStorage.getItem(VISITOR_STATS_IGNORE_KEY)) return;
+
+        const script = document.createElement("script");
+        script.id = "mapmyvisitors";
+        script.src = map.dataset.src;
+        const link = map.querySelector("a");
+        script.onload = () => { link.hidden = true; };
+        map.appendChild(script);
+      }
+      initCloudflareAnalytics();
+    } catch (error) {
+      // Do not track when the browser cannot persist or check the exclusion.
+      console.warn("Visitor tracking skipped:", error);
+    }
+  }
+
   function initCloudflareAnalytics() {
     if (!CLOUDFLARE_WEB_ANALYTICS_TOKEN || CLOUDFLARE_WEB_ANALYTICS_TOKEN === "REPLACE_WITH_CLOUDFLARE_WEB_ANALYTICS_TOKEN") {
-      return;
-    }
-
-    if (localStorage.getItem(VISITOR_STATS_IGNORE_KEY)) {
       return;
     }
 
@@ -542,8 +601,6 @@
     initThemeToggle();
     initNavigation();
     initMissingMedia();
-    initCloudflareAnalytics();
-    initVisitorStats();
   }
 
   function init(options) {
@@ -579,6 +636,8 @@
   }
 
   initSharedPageBits();
+  initVisitorStats();
+  initAnalytics();
 
   document.addEventListener("DOMContentLoaded", function () {
     initSharedPageBits();
