@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Home · Can Zheng</title>
-<script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261216-neutral" rel="stylesheet"/>
+<script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261216-editorial" rel="stylesheet"/>
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
@@ -17,7 +17,7 @@
 <a aria-label="Can Zheng homepage" class="brand" href="index.html"><img alt="Can Zheng" class="brand-logo" src="photos/logo.svg"/></a>
 <div class="nav-area">
 <nav aria-label="Main navigation" class="nav-links" id="site-nav">
-<div class="dropdown"><a class="nav-link" href="index.html">Home</a><div class="dropdown-content"><a href="index.html#about">About Me</a><a href="index.html#news">News</a><a href="index.html#explore">Explore</a></div></div>
+<div class="dropdown"><a class="nav-link" href="index.html">Home</a><div class="dropdown-content"><a href="index.html#about">About Me</a><a href="index.html#news">News</a></div></div>
 <div class="dropdown"><a class="nav-link" href="biography.html">Biography</a><div class="dropdown-content"><a href="biography.html#education">Education</a><a href="biography.html#experience">Work Experience</a><a href="biography.html#service">Service</a><a href="biography.html#respect">People I Respect</a></div></div>
 <div class="dropdown"><a class="nav-link" href="researches.html">Research</a><div class="dropdown-content"><a href="researches.html?filter=past">Past</a><a href="researches.html?filter=ongoing">Ongoing</a><a href="researches.html?filter=future">Future</a></div></div>
 <div class="dropdown"><a class="nav-link" href="publications.html">Publications</a><div class="dropdown-content"><a href="publications.html#journal">Journal Papers</a><a href="publications.html#conference">Conference Papers</a></div></div>
@@ -33,10 +33,8 @@
 <main class="container" id="main-content">
 <section aria-labelledby="home-title" class="hero">
 <div class="hero-main">
-<div class="eyebrow">Nonergodic</div>
-<h1 id="home-title">Hi, I’m <span class="hero-name">Can Zheng.</span></h1>
+<h1 id="home-title">Can Zheng</h1>
 <div aria-label="Chinese and Korean names" class="name-line"><span lang="zh-CN">郑灿</span><span aria-hidden="true" class="dot"></span><span lang="ko">정찬</span></div>
-<p class="hero-lead"></p>
 <div aria-label="Social links" class="social-links">
 <a href="https://scholar.google.com/citations?user=EMGpwm8AAAAJ" rel="noopener noreferrer" target="_blank"><i aria-hidden="true" class="fas fa-graduation-cap"></i>Google Scholar</a>
 <a href="https://www.linkedin.com/in/can-zheng-4a5839331/" rel="noopener noreferrer" target="_blank"><i aria-hidden="true" class="fab fa-linkedin"></i>LinkedIn</a>
@@ -46,32 +44,22 @@
 </div>
 </section>
 <section class="section about-section" id="about">
-<div class="section-heading"><div><span class="section-kicker">Profile</span><h2>About &amp; updates</h2></div></div>
 <div class="about-grid">
-<article class="panel about-card">
-<h3>About Me</h3>
+<article class="about-card">
+<h2>About Me</h2>
 <p>I am currently working at <em>SK hynix Dalian Memory Technology &amp; Manufacturing (DMTM)</em> as a Process Integration and Yield Engineer. I received my M.Sc. in Electrical Engineering from <em>Korea University</em> in February 2026 and my B.Eng. from the <em>Faculty of Electronic and Information Engineering, Xi’an Jiaotong University</em> in July 2023.
 My research spans AI/ML for wireless communications, multimodal sensing.</p>
 <a class="text-link" href="biography.html">Read my biography</a>
 </article>
-<aside class="panel news-card" id="news">
-<h3>News</h3>
-<ol class="timeline">
+<aside class="news-card" id="news">
+<h2>News</h2>
+<ol class="timeline" tabindex="0" aria-label="News updates">
 <li><time datetime="2026-08-21">2026/08/21</time><p>I will soon join SK hynix Dalian Memory Technology &amp; Manufacturing (DMTM) as a Process Integration and Yield Engineer.</p></li>
 <li><time datetime="2026-08-16">2026/08/16</time><p>My <a href="https://scholar.google.com/citations?user=EMGpwm8AAAAJ&hl=en" rel="noopener noreferrer" target="_blank">Google Scholar</a> citations surpassed 50 roughly 1-1.5 years after my first paper was published.</p></li>
 <li><time datetime="2026-02">2026/02</time><p>Graduated with my MS from Korea University.</p></li>
 <li><time datetime="2025-08">2025/08</time><p>Built my homepage (Thanks to GenAI).</p></li>
 </ol>
 </aside>
-</div>
-</section>
-<section class="section explore-section" id="explore">
-<div class="section-heading"><div><span class="section-kicker">Directory</span><h2>Explore</h2></div></div>
-<div class="explore-grid">
-<a class="panel explore-link" href="researches.html"><div class="explore-top"><span class="explore-icon"><i aria-hidden="true" class="fas fa-diagram-project"></i></span></div><strong>Research</strong><span class="description">See my research directions</span></a>
-<a class="panel explore-link" href="publications.html"><div class="explore-top"><span class="explore-icon"><i aria-hidden="true" class="fas fa-file-lines"></i></span></div><strong>Publications</strong><span class="description">Publications and manuscripts under review</span></a>
-<a class="panel explore-link" href="blog.html"><div class="explore-top"><span class="explore-icon"><i aria-hidden="true" class="fas fa-book-open"></i></span></div><strong>Blogs</strong><span class="description">Recent writing and technical notes</span></a>
-<a class="panel explore-link" href="others.html"><div class="explore-top"><span class="explore-icon"><i aria-hidden="true" class="fas fa-shapes"></i></span></div><strong>Others</strong><span class="description">Resources, tools, and other materials</span></a>
 </div>
 </section>
 </main>
