@@ -757,7 +757,7 @@ pre code, .prose pre code { display: block; padding: 0; border: 0; border-radius
   color: var(--fg);
   text-decoration: none;
 }
-.pub-tag, .tag, .resource-tag, .course-tag, .paper-tag, .note-tag {
+#selected-tags .pub-tag, .tag, .resource-tag, .course-tag, .paper-tag, .note-tag {
   display: inline-block;
   padding: 4px 9px;
   border-radius: 999px;
@@ -767,7 +767,7 @@ pre code, .prose pre code { display: block; padding: 0; border: 0; border-radius
   font-weight: 700;
 }
 .pub-tag { cursor: pointer; }
-.pub-tag:hover, .tag:hover { color: var(--bg); background: var(--accent); }
+#selected-tags .pub-tag:hover, .tag:hover { color: var(--bg); background: var(--accent); }
 .paper-source, .course-toggle {
   display: inline-flex;
   align-items: center;
