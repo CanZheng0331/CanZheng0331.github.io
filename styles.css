@@ -473,7 +473,6 @@ h3 { letter-spacing: -0.012em; }
 
 .blog-note {
   margin: 10px 0 18px;
-  max-width: 880px;
   color: var(--muted);
 }
 
@@ -490,8 +489,6 @@ h3 { letter-spacing: -0.012em; }
 }
 .prose h3 { margin-top: 28px; margin-bottom: 10px; }
 .prose p, .prose li { color: color-mix(in srgb, var(--fg) 91%, var(--muted)); }
-.prose p { max-width: 88ch; }
-.research-detail-page .prose p { max-width: none; }
 .prose ul, .prose ol { padding-left: 1.35rem; }
 .prose li { margin: 0.34em 0; }
 .prose blockquote {
@@ -577,9 +574,6 @@ pre code, .prose pre code { display: block; padding: 0; border: 0; border-radius
   width: 62px;
   height: 62px;
   place-items: center;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #fff;
 }
 .bio-entry-logo img {
   width: 58px;
@@ -587,6 +581,19 @@ pre code, .prose pre code { display: block; padding: 0; border: 0; border-radius
   object-fit: contain;
   border-radius: 0;
   box-shadow: none;
+  filter: url(#logo-transparent);
+}
+.bio-entry-logo img[src$="/korea-university.svg"] {
+  filter: url(#logo-shield);
+}
+:root[data-theme="dark"] .bio-entry-logo img[src$="/ericsson.svg"] {
+  filter: url(#logo-transparent) brightness(0) invert(1);
+}
+:root[data-theme="dark"] .bio-entry-logo img[src$="/great-bay-university.svg"] {
+  filter: url(#logo-transparent) invert(30%) brightness(1.4) saturate(1.6);
+}
+:root[data-theme="dark"] .bio-entry-logo img[src$="/xian-jiaotong-university.svg"] {
+  filter: url(#logo-transparent) invert(14%) brightness(1.65);
 }
 .bio-entry-head {
   display: grid;
@@ -718,7 +725,7 @@ pre code, .prose pre code { display: block; padding: 0; border: 0; border-radius
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.pub-details .pub-authors { margin: 6px 0 0; max-width: none; line-height: 1.45; }
+.pub-details .pub-authors { margin: 6px 0 0; line-height: 1.45; }
 .pub-authors strong { color: var(--fg); }
 .pub-bottom, .pub-tags, .pub-links { display: flex; align-items: center; flex-wrap: wrap; }
 .pub-bottom { margin-top: 9px; gap: 4px 16px; }
@@ -816,8 +823,8 @@ pre code, .prose pre code { display: block; padding: 0; border: 0; border-radius
 .post-list li { margin: 0 !important; padding: 14px 2px !important; border-bottom: 1px solid var(--border) !important; }
 .post-list li:last-child { border-bottom: 0 !important; }
 .post-date, .post-read-time { color: var(--secondary) !important; font-size: 0.84rem !important; }
-.course-hero, .papers-hero { max-width: 1120px; }
-.course-intro, .papers-intro, .resource-intro { max-width: 880px; color: var(--muted); }
+.course-intro, .papers-intro, .resource-intro { color: var(--muted); }
+.course-intro, .papers-intro { margin: 0 0 18px; }
 .course-filters, .paper-filters { display: grid; gap: 10px; margin: 20px 0 24px; padding: 17px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
 .filter-group { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 .filter-label { min-width: 92px; flex: 0 0 auto; color: var(--muted); font-size: 0.84rem; font-weight: 700; }
@@ -1220,7 +1227,6 @@ img[data-missing], .media-placeholder {
     }
 
 /* Source: others.html */
-.resource-intro { color: var(--muted); max-width: 860px; }
     .resource-section { margin-top: 28px; }
     .resource-section h2 { align-items: center; display: flex; gap: 10px; }
     .resource-list { list-style: none; margin: 0; padding: 0; }
@@ -1269,8 +1275,6 @@ img[data-missing], .media-placeholder {
     }
 
 /* Source: posts/course_notes/index.html */
-.course-hero { max-width: 1120px; }
-    .course-intro { color: var(--muted); margin: 0 0 18px; max-width: 860px; }
     .course-filters { display: grid; gap: 8px; margin: 18px 0 20px; }
     .filter-group { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
     .filter-label { color: var(--muted); flex: 0 0 auto; font-size: 0.86rem; font-weight: 800; min-width: 92px; }
@@ -1349,8 +1353,6 @@ html.note-view-root,
     }
 
 /* Source: posts/read_papers/index.html */
-.papers-hero { max-width: 1100px; }
-    .papers-intro { color: var(--muted); margin: 0 0 18px; max-width: 860px; }
     .paper-filters { display: grid; gap: 8px; margin: 18px 0 20px; }
     .filter-group { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
     .filter-label { color: var(--muted); flex: 0 0 auto; font-size: 0.86rem; font-weight: 800; min-width: 92px; }

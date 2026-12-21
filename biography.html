@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Biography · Can Zheng</title>
-<script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261216-editorial" rel="stylesheet"/>
+<script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261221-bio-logos" rel="stylesheet"/>
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
@@ -31,6 +31,34 @@
 </div>
 </header>
 <main class="container" id="main-content">
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Subtract the shared white component from the color and alpha at logo edges. -->
+    <filter id="logo-transparent" color-interpolation-filters="sRGB">
+      <feColorMatrix values="0 1 0 0 0
+                             0 0 1 0 0
+                             1 0 0 0 0
+                             0 0 0 1 0" result="rotated"/>
+      <feBlend in="SourceGraphic" in2="rotated" mode="darken" result="pairMin"/>
+      <feColorMatrix in="SourceGraphic" values="0 0 1 0 0
+                                               1 0 0 0 0
+                                               0 1 0 0 0
+                                               0 0 0 1 0"/>
+      <feBlend in2="pairMin" mode="darken"/>
+      <feColorMatrix values="0 0 0 0 1
+                             0 0 0 0 1
+                             0 0 0 0 1
+                             1.12 0 0 0 -0.1" result="matte"/>
+      <feComposite in="SourceGraphic" in2="matte" operator="arithmetic" k2="1" k3="-1"/>
+    </filter>
+    <filter id="logo-shield" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1 0 0 0 0
+                             0 1 0 0 0
+                             0 0 1 0 0
+                            -2 -2 -2 5.8 0"/>
+    </filter>
+  </defs>
+</svg>
 <article class="prose">
 <h1 class="page-title">Biography</h1>
 <p>
@@ -142,14 +170,14 @@
 <div class="service-category">
 <div class="service-header">Competition/Challenge Awards</div>
 <ul class="service-list">
-<li class="service-item">2026 World &quot;AI+Radio&quot; Challenge (WARC), Finalist among 346 teams, Special Award, &quot;CommAndNetwork&quot; Team <a href="https://www.wairc.com/" rel="noopener noreferrer" style="margin-left: 10px;" target="_blank" class="resource-icon-link" title="Open link" aria-label="Open link"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a> <a href="publications/slides/WARC2026_1026.pdf" rel="noopener noreferrer" target="_blank" class="resource-icon-link" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a> <a href="publications/certificates/WARC_2026_Certification.pdf" rel="noopener noreferrer" style="font-weight: bold; font-size: inherit;" target="_blank" class="resource-icon-link" title="Certificate" aria-label="Certificate"><i class="fas fa-certificate" aria-hidden="true"></i></a> <a href="publications/certificates/WARC_2026_Trophy.pdf" class="resource-icon-link" target="_blank" rel="noopener noreferrer" title="Trophy photo (background replaced using AI)" aria-label="Trophy photo (background replaced using AI)"><i class="fas fa-trophy" aria-hidden="true"></i></a></li>
+<li class="service-item">2026 World &quot;AI+Radio&quot; Challenge (WARC), Finalist among 346 teams, Special Award, &quot;CommAndNetwork&quot; Team <a href="https://www.wairc.com/" rel="noopener noreferrer" style="margin-left: 10px;" target="_blank" class="resource-icon-link" title="Open link" aria-label="Open link"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a> <a href="publications/slides/WARC2026_1026.pdf" rel="noopener noreferrer" target="_blank" class="resource-icon-link" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a> <a href="publications/certificates/WARC_2026_Certification.pdf" rel="noopener noreferrer" style="font-weight: bold; font-size: inherit;" target="_blank" class="resource-icon-link" title="Certificate" aria-label="Certificate"><i class="fas fa-award" aria-hidden="true"></i></a> <a href="publications/certificates/WARC_2026_Trophy.pdf" class="resource-icon-link" target="_blank" rel="noopener noreferrer" title="Trophy photo (background replaced using AI)" aria-label="Trophy photo (background replaced using AI)"><i class="fas fa-trophy" aria-hidden="true"></i></a></li>
 </ul>
 </div>
 <div class="service-category">
 <div class="service-header">Reviewer / Peer Review Activities</div>
 <ul class="service-list">
 <li class="service-item">IEEE Transactions on Communications (TCOM)</li>
-<li class="service-item">IEEE Transactions on Mobile Computing (TMC) <a href="/publications/certificates/TMC_2025_Reviewer_Certifcate.pdf" rel="noopener noreferrer" style="margin-left: 10px; font-weight: bold; font-size: inherit;" target="_blank" class="resource-icon-link" title="Certificate" aria-label="Certificate"><i class="fas fa-certificate" aria-hidden="true"></i></a></li>
+<li class="service-item">IEEE Transactions on Mobile Computing (TMC) <a href="/publications/certificates/TMC_2025_Reviewer_Certifcate.pdf" rel="noopener noreferrer" style="margin-left: 10px; font-weight: bold; font-size: inherit;" target="_blank" class="resource-icon-link" title="Certificate" aria-label="Certificate"><i class="fas fa-award" aria-hidden="true"></i></a></li>
 <li class="service-item">IEEE Transactions on Vehicular Technology (TVT)</li>
 <li class="service-item">IEEE Wireless Communications Letters (WCL)</li>
 <li class="service-item">IEEE Network Magazine</li>
