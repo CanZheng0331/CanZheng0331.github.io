@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Publications · Can Zheng</title>
-<script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261216-neutral" rel="stylesheet"/>
+<script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261221-publications" rel="stylesheet"/>
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
@@ -35,206 +35,286 @@
 <h1 class="page-title" data-kicker="Publications">Publications &amp; Under Review</h1>
 <p>(* : first author, †: corresponding author)</p>
 <p>While I highly respect open-source projects, I cannot always release my code mainly because of the time required for code cleanup and maintenance.</p>
-<input class="search-box" id="pub-search" placeholder="Search by keywords, tags, or authors..." type="text"/>
-<div id="filter-header-container"></div>
+<input class="search-box" id="pub-search" placeholder="Search by keywords, tags, or authors..." type="search" aria-label="Search publications"/>
+<div id="filter-header-container">
+  <div class="filter-header" hidden>
+    <div id="selected-tags"></div>
+    <select class="logic-select" aria-label="Match selected tags">
+      <option value="OR">OR (Any)</option>
+      <option value="AND">AND (All)</option>
+    </select>
+    <button class="back-btn" type="button"><i class="fas fa-times" aria-hidden="true"></i> Clear</button>
+  </div>
+</div>
+<p id="pub-empty" role="status" hidden>No matching publications.</p>
 <h2 id="journal">Journal Papers</h2>
 <h3>Submitted</h3>
 <div class="pub-grid" id="journal-submitted">
-<div class="pub-card" data-search="vision-wireless fusion multi-user localization cross-modal transformer approach">
-<div class="pub-heading">
-<h3 class="pub-title">Vision-Wireless Fusion for Multi-User Localization: A Cross-Modal Transformer Approach</h3><span class="pub-venue">, Preparing</span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://arxiv.org/abs/2609.23372" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-lines" aria-hidden="true"></i> arXiv</a></span>
-</div>
-<p class="pub-authors">Can Zheng<sup>*</sup>, Jiguang He, Guofa Cai, Henk Wymeersch, Merouane Debbah.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('Localization')">Localization</span>
-<span class="pub-tag" onclick="toggleTag('Multimodal')">Multimodal</span>
-<span class="pub-tag" onclick="toggleTag('Transformer')">Transformer</span>
-</div>
-</div>
-<div class="pub-card" data-search="m2beamllm multimodal sensing-empowered mmwave beam prediction large language models llm">
-<div class="pub-heading">
-<h3 class="pub-title">JEPA-MSAC: A Joint-Embedding Predictive Architecture for Multimodal Sensing-Assisted Communications</h3><span class="pub-venue">, Preparing</span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://arxiv.org/abs/2603.29796" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-lines" aria-hidden="true"></i> arXiv</a></span>
-</div>
-<p class="pub-authors">Can Zheng<sup>*</sup>, Jiguang He<sup>†</sup>, Guofa Cai, Nannan Li, Mehdi Bennis, Henk Wymeersch, Merouane Debbah.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('JEPA')">JEPA</span>
-<span class="pub-tag" onclick="toggleTag('Multimodal')">Multimodal</span>
-<span class="pub-tag" onclick="toggleTag('Beam Prediction')">Beam Prediction</span>
-<span class="pub-tag" onclick="toggleTag('Localization')">Localization</span>
-</div>
-</div>
-<div class="pub-card" data-search="m2beamllm multimodal sensing-empowered mmwave beam prediction large language models llm">
-<div class="pub-heading">
-<h3 class="pub-title">M<sup>2</sup>BeamLLM: Multimodal Sensing-empowered mmWave Beam Prediction with Large Language Models</h3><span class="pub-venue">, Preparing</span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://arxiv.org/abs/2506.14532" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-lines" aria-hidden="true"></i> arXiv</a></span>
-</div>
-<p class="pub-authors">Can Zheng<sup>*</sup>, Jiguang He<sup>†</sup>, Chung G. Kang, Guofa Cai, Zitong Yu, Merouane Debbah.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('Beam Prediction')">Beam Prediction</span>
-<span class="pub-tag" onclick="toggleTag('Multimodal')">Multimodal</span>
-<span class="pub-tag" onclick="toggleTag('LLM')">LLM</span>
-</div>
-</div>
+  <div class="pub-card" data-search="vision-wireless fusion multi-user localization cross-modal transformer approach">
+    <div class="pub-venue">Preparing</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Vision-Wireless Fusion for Multi-User Localization: A Cross-Modal Transformer Approach</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong><sup>*</sup>, Jiguang He, Guofa Cai, Henk Wymeersch, Merouane Debbah.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">Localization</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Multimodal</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Transformer</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://arxiv.org/abs/2609.23372" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-alt" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="jepa msac">
+    <div class="pub-venue">Preparing</div>
+    <div class="pub-details">
+      <h4 class="pub-title">JEPA-MSAC: A Joint-Embedding Predictive Architecture for Multimodal Sensing-Assisted Communications</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong><sup>*</sup>, Jiguang He<sup>†</sup>, Guofa Cai, Nannan Li, Mehdi Bennis, Henk Wymeersch, Merouane Debbah.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">JEPA</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Multimodal</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Beam Prediction</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Localization</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://arxiv.org/abs/2603.29796" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-alt" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="m2beamllm multimodal sensing-empowered mmwave beam prediction large language models llm">
+    <div class="pub-venue">Preparing</div>
+    <div class="pub-details">
+      <h4 class="pub-title">M<sup>2</sup>BeamLLM: Multimodal Sensing-empowered mmWave Beam Prediction with Large Language Models</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong><sup>*</sup>, Jiguang He<sup>†</sup>, Chung G. Kang, Guofa Cai, Zitong Yu, Merouane Debbah.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">Beam Prediction</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Multimodal</button>
+          <button type="button" class="pub-tag" aria-pressed="false">LLM</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://arxiv.org/abs/2506.14532" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-alt" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <h3>2026</h3>
 <div class="pub-grid" id="journal-2027">
-<div class="pub-card" data-search="gradient projection sequential order-one negative exponential channel estimation otfs systems ieice transactions communications">
-<div class="pub-heading">
-<h3 class="pub-title">Gradient Projection with Sequential Order-One Negative Exponential-Based Channel Estimation for OTFS Systems</h3><span class="pub-venue">, <em>IEICE Transactions on Communications</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/abstract/document/11674390" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="https://github.com/CanZheng0331/archived-paper-code/tree/main/APCC2025_GP_SOONE_OTFS_CE" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('OTFS')">OTFS</span>
-<span class="pub-tag" onclick="toggleTag('Channel Estimation')">Channel Estimation</span>
-<span class="pub-tag" onclick="toggleTag('Gradient Projection')">Gradient Projection</span>
-</div>
-</div>
+  <div class="pub-card" data-search="gradient projection sequential order-one negative exponential channel estimation otfs systems ieice transactions communications">
+    <div class="pub-venue"><abbr title="IEICE Transactions on Communications">IEICE Trans.</abbr> 2026</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Gradient Projection with Sequential Order-One Negative Exponential-Based Channel Estimation for OTFS Systems</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">OTFS</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Channel Estimation</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Gradient Projection</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/abstract/document/11674390" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="https://github.com/CanZheng0331/archived-paper-code/tree/main/APCC2025_GP_SOONE_OTFS_CE" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <h3>2025</h3>
 <div class="pub-grid" id="journal-2025">
-<div class="pub-card" data-search="sparsity-agnostic sl0 channel estimation approach otfs systems">
-<div class="pub-heading">
-<h3 class="pub-title">A Sparsity-Agnostic SL0 Channel Estimation Approach for OTFS Systems</h3><span class="pub-venue">, <em>IEEE Communications Letters</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/10938192" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="https://github.com/CanZheng0331/Compressed_Sensing_OTFS_Channel_Estimation" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Xin Wang<sup>*</sup>, Can Zheng<sup>*</sup>, Pengjiang Hu<sup>†</sup>, Junan Yang, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('OTFS')">OTFS</span>
-<span class="pub-tag" onclick="toggleTag('Channel Estimation')">Channel Estimation</span>
-<span class="pub-tag" onclick="toggleTag('SL0')">SL0</span>
-</div>
-</div>
+  <div class="pub-card" data-search="sparsity-agnostic sl0 channel estimation approach otfs systems">
+    <div class="pub-venue"><abbr title="IEEE Communications Letters">IEEE CL</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">A Sparsity-Agnostic SL0 Channel Estimation Approach for OTFS Systems</h4>
+      <p class="pub-authors">Xin Wang<sup>*</sup>, <strong>Can Zheng</strong><sup>*</sup>, Pengjiang Hu<sup>†</sup>, Junan Yang, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">OTFS</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Channel Estimation</button>
+          <button type="button" class="pub-tag" aria-pressed="false">SL0</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/10938192" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="https://github.com/CanZheng0331/Compressed_Sensing_OTFS_Channel_Estimation" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <h2 id="conference">Conference Papers</h2>
 <h3>2026</h3>
 <div class="pub-grid" id="conference-2026">
-<div class="pub-card" data-search="segment-wise flow matching vision-aided mmwave v2i beam prediction generative ai globecom">
-<div class="pub-heading">
-<h3 class="pub-title">Segment-Wise Flow Matching for Vision-Aided mmWave V2I Beam Prediction</h3><span class="pub-venue">, To appear at <em>IEEE Global Communications Conference (GLOBECOM)</em>, 2026.</span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://arxiv.org/abs/2511.20265" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-lines" aria-hidden="true"></i> arXiv</a>
-<a class="pub-btn resource-icon-link" href="https://github.com/CanZheng0331/archived-paper-code/tree/main/GLOBECOM2026_FM_BP" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/GLOBECOM26_FM_BP.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Jiguang He, Chung G. Kang, Guofa Cai, Chongwen Huang, Henk Wymeersch.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('Beam Prediction')">Beam Prediction</span>
-<span class="pub-tag" onclick="toggleTag('Generative AI')">Generative AI</span>
-</div>
-</div>
-<div class="pub-card" data-search="multimodal radio vision fusion robust localization urban v2i communications">
-<div class="pub-heading">
-<h3 class="pub-title">Multimodal Radio and Vision Fusion for Robust Localization in Urban V2I Communications</h3><span class="pub-venue">, <em>IEEE Wireless Communications and Networking Conference (WCNC)</em></span>
-<span class="pub-links"><a class="pub-award resource-icon-link" href="/publications/certificates/WCNC_2026_Participation.pdf" rel="noopener noreferrer" target="_blank" title="Certificate of Participation" aria-label="Certificate of Participation"><i class="fas fa-certificate" aria-hidden="true"></i></a>
-<a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11555607" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="https://arxiv.org/abs/2508.17640" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-lines" aria-hidden="true"></i> arXiv</a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/WCNC26_Multimodal_loc_0415.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Jiguang He, Chung G. Kang, Guofa Cai, Henk Wymeersch.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('Localization')">Localization</span>
-<span class="pub-tag" onclick="toggleTag('Multimodal')">Multimodal</span>
-</div>
-</div>
-<div class="pub-card" data-search="low-complexity afdm signal detection high-mobility leo satellite communications">
-<div class="pub-heading">
-<h3 class="pub-title">Low-Complexity AFDM Signal Detection for High-Mobility and LEO Satellite Communications</h3><span class="pub-venue">, <em>IEEE Consumer Communications and Networking Conference (CCNC)</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11366569" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/CCNC26_VB_AFDM_0109.pdf" rel="noopener noreferrer" target="_blank" title="Poster" aria-label="Poster"><i class="far fa-image" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('AFDM')">AFDM</span>
-<span class="pub-tag" onclick="toggleTag('Signal Detection')">Signal Detection</span>
-</div>
-</div>
+  <div class="pub-card" data-search="segment-wise flow matching vision-aided mmwave v2i beam prediction generative ai globecom">
+    <div class="pub-venue"><abbr title="IEEE Global Communications Conference (GLOBECOM)">GLOBECOM</abbr> 2026<span class="pub-status">To appear</span></div>
+    <div class="pub-details">
+      <h4 class="pub-title">Segment-Wise Flow Matching for Vision-Aided mmWave V2I Beam Prediction</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Jiguang He, Chung G. Kang, Guofa Cai, Chongwen Huang, Henk Wymeersch.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">Beam Prediction</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Generative AI</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://arxiv.org/abs/2511.20265" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-alt" aria-hidden="true"></i></a>
+          <a href="https://github.com/CanZheng0331/archived-paper-code/tree/main/GLOBECOM2026_FM_BP" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="/publications/slides/GLOBECOM26_FM_BP.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="multimodal radio vision fusion robust localization urban v2i communications">
+    <div class="pub-venue"><abbr title="IEEE Wireless Communications and Networking Conference (WCNC)">WCNC</abbr> 2026</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Multimodal Radio and Vision Fusion for Robust Localization in Urban V2I Communications</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Jiguang He, Chung G. Kang, Guofa Cai, Henk Wymeersch.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">Localization</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Multimodal</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11555607" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="https://arxiv.org/abs/2508.17640" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-alt" aria-hidden="true"></i></a>
+          <a href="/publications/slides/WCNC26_Multimodal_loc_0415.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a>
+          <a href="/publications/certificates/WCNC_2026_Participation.pdf" rel="noopener noreferrer" target="_blank" title="Certificate of Participation" aria-label="Certificate of Participation"><i class="fas fa-certificate" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="low-complexity afdm signal detection high-mobility leo satellite communications">
+    <div class="pub-venue"><abbr title="IEEE Consumer Communications and Networking Conference (CCNC)">CCNC</abbr> 2026</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Low-Complexity AFDM Signal Detection for High-Mobility and LEO Satellite Communications</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">AFDM</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Signal Detection</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11366569" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="/publications/slides/CCNC26_VB_AFDM_0109.pdf" rel="noopener noreferrer" target="_blank" title="Poster" aria-label="Poster"><i class="far fa-image" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <h3>2025</h3>
 <div class="pub-grid" id="conference-2025">
-<div class="pub-card" data-search="split bregman iteration based channel estimation otfs systems icicn sparse signal recovery">
-<div class="pub-heading">
-<h3 class="pub-title">Split Bregman Iteration-Based Channel Estimation for OTFS Systems</h3><span class="pub-venue">, <em>International Conference on Information and Communication Networks (ICICN)</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11430464" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a></span>
-</div>
-<p class="pub-authors">Xin Wang, Can Zheng, Chuanrong Jiang, Pengjiang Hu, Junan Yang, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('OTFS')">OTFS</span>
-<span class="pub-tag" onclick="toggleTag('Channel Estimation')">Channel Estimation</span>
-<span class="pub-tag" onclick="toggleTag('Split Bregman')">Split Bregman</span>
-</div>
-</div>
-<div class="pub-card" data-search="delay-doppler domain channel estimation otfs system gradient projection method">
-<div class="pub-heading">
-<h3 class="pub-title">Delay-Doppler Domain Channel Estimation for OTFS System Using the Gradient Projection Method</h3><span class="pub-venue">, <em>Asia-Pacific Conference on Communications (APCC)</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11279852" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="https://github.com/CanZheng0331/archived-paper-code/tree/main/APCC2025_GP_SOONE_OTFS_CE" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/APCC25_GPSOONE_OTFS_1124.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('OTFS')">OTFS</span>
-<span class="pub-tag" onclick="toggleTag('Channel Estimation')">Channel Estimation</span>
-<span class="pub-tag" onclick="toggleTag('Gradient Projection')">Gradient Projection</span>
-</div>
-</div>
-<div class="pub-card" data-search="beamllm vision-empowered mmwave beam prediction large language models">
-<div class="pub-heading">
-<h3 class="pub-title">BeamLLM: Vision-Empowered mmWave Beam Prediction with Large Language Models</h3><span class="pub-venue">, <em>IEEE Vehicular Technology Conference (VTC-Fall)</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11309918" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="https://arxiv.org/abs/2503.10432" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-lines" aria-hidden="true"></i> arXiv</a>
-<a class="pub-btn resource-icon-link" href="https://github.com/CanZheng0331/BeamLLM-Vision-Empowered-mmWave-Beam-Prediction-with-Large-Language-Models" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/VTC25fall_BeamLLM_1024.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Jiguang He, Guofa Cai, Zitong Yu, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('Beam Prediction')">Beam Prediction</span>
-<span class="pub-tag" onclick="toggleTag('LLM')">LLM</span>
-</div>
-</div>
-<div class="pub-card" data-search="admm-based delay-doppler domain channel estimation otfs systems">
-<div class="pub-heading">
-<h3 class="pub-title">ADMM-Based Delay-Doppler Domain Channel Estimation for OTFS Systems</h3><span class="pub-venue">, <em>IEEE Vehicular Technology Conference (VTC-Fall)</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11310380" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/VTC25fall_ADMM_OTFS_1024.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Xin Wang, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('OTFS')">OTFS</span>
-<span class="pub-tag" onclick="toggleTag('Channel Estimation')">Channel Estimation</span>
-<span class="pub-tag" onclick="toggleTag('ADMM')">ADMM</span>
-</div>
-</div>
-<div class="pub-card" data-search="joint clustering uplink power control cell-free massive mimo leo satellite networks">
-<div class="pub-heading">
-<h3 class="pub-title">Joint Clustering and Uplink Power Control for Cell-free Massive MIMO in LEO Satellite Networks</h3><span class="pub-venue">, <em>International Conference on Ubiquitous and Future Networks (ICUFN)</em></span>
-<span class="pub-links"><a class="pub-award resource-icon-link" href="/publications/certificates/ICUFN 2025_Runner_Up_Award.pdf" rel="noopener noreferrer" target="_blank" title="Runner-Up Award" aria-label="Runner-Up Award"><i class="fas fa-trophy" aria-hidden="true"></i></a>
-<a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11169882" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a>
-<a class="pub-btn resource-icon-link" href="https://github.com/CanZheng0331/archived-paper-code/tree/main/ICUFN2025_CF_NTN_UL" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
-<a class="pub-btn resource-icon-link" href="/publications/slides/ICUFN25_CF_LEO_1024.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a></span>
-</div>
-<p class="pub-authors">Can Zheng, Fitsum Debebe Tilahun, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('LEO Satellite')">LEO Satellite</span>
-<span class="pub-tag" onclick="toggleTag('Cell-Free')">Cell-Free</span>
-<span class="pub-tag" onclick="toggleTag('Power Control')">Power Control</span>
-</div>
-</div>
-<div class="pub-card" data-search="technical survey uplink capacity enhancement direct-to-cell d2c cooperative leo satellite architectures icmic">
-<div class="pub-heading">
-<h3 class="pub-title">A Technical Survey on Uplink Capacity Enhancement in Direct-to-Cell (D2C) Systems: Toward Cooperative LEO Satellite Architectures</h3><span class="pub-venue">, <em>International Conference on Mobile, Military, Maritime IT Convergence (ICMIC)</em></span>
-<span class="pub-links"><a class="pub-btn resource-icon-link" href="https://ieeexplore.ieee.org/document/11257804/" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i> IEEE</a></span>
-</div>
-<p class="pub-authors">Tae Hoon Yoon, Can Zheng, Fitsum Debebe Tilahun, Chung G. Kang.</p>
-<div class="pub-tags">
-<span class="pub-tag" onclick="toggleTag('LEO Satellite')">LEO Satellite</span>
-<span class="pub-tag" onclick="toggleTag('Direct-to-Cell')">Direct-to-Cell</span>
-<span class="pub-tag" onclick="toggleTag('Survey')">Survey</span>
-</div>
-</div>
+  <div class="pub-card" data-search="split bregman iteration based channel estimation otfs systems icicn sparse signal recovery">
+    <div class="pub-venue"><abbr title="International Conference on Information and Communication Networks (ICICN)">ICICN</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Split Bregman Iteration-Based Channel Estimation for OTFS Systems</h4>
+      <p class="pub-authors">Xin Wang, <strong>Can Zheng</strong>, Chuanrong Jiang, Pengjiang Hu, Junan Yang, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">OTFS</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Channel Estimation</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Split Bregman</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11430464" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="delay-doppler domain channel estimation otfs system gradient projection method">
+    <div class="pub-venue"><abbr title="Asia-Pacific Conference on Communications (APCC)">APCC</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Delay-Doppler Domain Channel Estimation for OTFS System Using the Gradient Projection Method</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">OTFS</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Channel Estimation</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Gradient Projection</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11279852" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="https://github.com/CanZheng0331/archived-paper-code/tree/main/APCC2025_GP_SOONE_OTFS_CE" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="/publications/slides/APCC25_GPSOONE_OTFS_1124.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="beamllm vision-empowered mmwave beam prediction large language models">
+    <div class="pub-venue"><abbr title="IEEE Vehicular Technology Conference (VTC-Fall)">VTC-Fall</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">BeamLLM: Vision-Empowered mmWave Beam Prediction with Large Language Models</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Jiguang He, Guofa Cai, Zitong Yu, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">Beam Prediction</button>
+          <button type="button" class="pub-tag" aria-pressed="false">LLM</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11309918" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="https://arxiv.org/abs/2503.10432" rel="noopener noreferrer" target="_blank" title="arXiv" aria-label="arXiv"><i class="far fa-file-alt" aria-hidden="true"></i></a>
+          <a href="https://github.com/CanZheng0331/BeamLLM-Vision-Empowered-mmWave-Beam-Prediction-with-Large-Language-Models" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="/publications/slides/VTC25fall_BeamLLM_1024.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="admm-based delay-doppler domain channel estimation otfs systems">
+    <div class="pub-venue"><abbr title="IEEE Vehicular Technology Conference (VTC-Fall)">VTC-Fall</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">ADMM-Based Delay-Doppler Domain Channel Estimation for OTFS Systems</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Xin Wang, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">OTFS</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Channel Estimation</button>
+          <button type="button" class="pub-tag" aria-pressed="false">ADMM</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11310380" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="/publications/slides/VTC25fall_ADMM_OTFS_1024.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="joint clustering uplink power control cell-free massive mimo leo satellite networks">
+    <div class="pub-venue"><abbr title="International Conference on Ubiquitous and Future Networks (ICUFN)">ICUFN</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">Joint Clustering and Uplink Power Control for Cell-free Massive MIMO in LEO Satellite Networks</h4>
+      <p class="pub-authors"><strong>Can Zheng</strong>, Fitsum Debebe Tilahun, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">LEO Satellite</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Cell-Free</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Power Control</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11169882" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+          <a href="https://github.com/CanZheng0331/archived-paper-code/tree/main/ICUFN2025_CF_NTN_UL" rel="noopener noreferrer" target="_blank" title="Source code" aria-label="Source code"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="/publications/slides/ICUFN25_CF_LEO_1024.pdf" rel="noopener noreferrer" target="_blank" title="Slides" aria-label="Slides"><i class="fas fa-chalkboard" aria-hidden="true"></i></a>
+          <a href="/publications/certificates/ICUFN 2025_Runner_Up_Award.pdf" rel="noopener noreferrer" target="_blank" title="Runner-Up Award" aria-label="Runner-Up Award"><i class="fas fa-trophy" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pub-card" data-search="technical survey uplink capacity enhancement direct-to-cell d2c cooperative leo satellite architectures icmic">
+    <div class="pub-venue"><abbr title="International Conference on Mobile, Military, Maritime IT Convergence (ICMIC)">ICMIC</abbr> 2025</div>
+    <div class="pub-details">
+      <h4 class="pub-title">A Technical Survey on Uplink Capacity Enhancement in Direct-to-Cell (D2C) Systems: Toward Cooperative LEO Satellite Architectures</h4>
+      <p class="pub-authors">Tae Hoon Yoon, <strong>Can Zheng</strong>, Fitsum Debebe Tilahun, Chung G. Kang.</p>
+      <div class="pub-bottom">
+        <div class="pub-tags">
+          <button type="button" class="pub-tag" aria-pressed="false">LEO Satellite</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Direct-to-Cell</button>
+          <button type="button" class="pub-tag" aria-pressed="false">Survey</button>
+        </div>
+        <div class="pub-links">
+          <a href="https://ieeexplore.ieee.org/document/11257804/" rel="noopener noreferrer" target="_blank" title="IEEE Xplore" aria-label="IEEE Xplore"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 </article>
 </main>
@@ -243,86 +323,73 @@
 <script src="site.js?v=20261216-neutral"></script>
 </footer>
 <script>
-const pubSearch = document.getElementById('pub-search');
-    const filterHeaderContainer = document.getElementById('filter-header-container');
+  const pubSearch = document.getElementById('pub-search');
+  const filterHeader = document.querySelector('.filter-header');
+  const selectedTags = document.getElementById('selected-tags');
+  const tagLogic = filterHeader.querySelector('select');
+  const activeTags = new Set();
+  const papers = Array.from(document.querySelectorAll('.pub-card'), card => {
+    const tags = [...card.querySelectorAll('.pub-tag')];
+    const venue = card.querySelector('abbr')?.title || '';
+    const resources = [...card.querySelectorAll('.pub-links a')].map(link => link.title);
+    const text = [card.dataset.search, card.textContent, venue, ...resources]
+      .join(' ').replace(/\s+/g, ' ').toLowerCase();
+    return { card, tags, text };
+  });
 
-    let activeTags = new Set();
-    let tagLogic = 'OR'; 
+  function toggleTag(tag) {
+    if (activeTags.has(tag)) activeTags.delete(tag);
+    else activeTags.add(tag);
+    filterPubs();
+  }
 
-    function toggleTag(tag) {
-      if (activeTags.has(tag)) {
-        activeTags.delete(tag);
-      } else {
-        activeTags.add(tag);
+  function filterPubs() {
+    const query = pubSearch.value.trim().toLowerCase();
+    const selected = [...activeTags];
+    filterHeader.hidden = !selected.length && !query;
+    tagLogic.hidden = !selected.length;
+    selectedTags.replaceChildren();
+    for (const tag of selected) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'pub-tag';
+      remove.textContent = tag + ' \u00d7';
+      remove.setAttribute('aria-label', 'Remove ' + tag);
+      remove.addEventListener('click', () => toggleTag(tag));
+      selectedTags.append(remove);
+    }
+
+    for (const { card, tags, text } of papers) {
+      const matches = tag => tags.some(button => button.textContent === tag);
+      const tagMatch = !selected.length || (tagLogic.value === 'AND'
+        ? selected.every(matches) : selected.some(matches));
+      card.hidden = !text.includes(query) || !tagMatch;
+      for (const tag of tags) {
+        tag.setAttribute('aria-pressed', activeTags.has(tag.textContent));
       }
-      filterPubs();
     }
 
-    function changeLogic(logic) {
-      tagLogic = logic;
-      filterPubs();
+    for (const group of document.querySelectorAll('.pub-grid')) {
+      group.previousElementSibling.hidden = !group.querySelector('.pub-card:not([hidden])');
     }
-
-    function clearFilters() {
-      activeTags.clear();
-      pubSearch.value = "";
-      filterPubs();
+    for (const section of document.querySelectorAll('#journal, #conference')) {
+      section.hidden = !document.querySelector(`[id^="${section.id}-"] .pub-card:not([hidden])`);
     }
+    document.getElementById('pub-empty').hidden = papers.some(({ card }) => !card.hidden);
+  }
 
-    function filterPubs() {
-      const query = pubSearch.value.toLowerCase();
-      const cards = document.querySelectorAll('.pub-card');
-
-      if (activeTags.size === 0 && query === "") {
-        filterHeaderContainer.innerHTML = '';
-      } else {
-        let html = `<div class="filter-header">`;
-
-        if (activeTags.size > 0) {
-          html += `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">`;
-          html += `<span style="font-weight:600; font-size:0.9rem;">Tags:</span>`;
-          activeTags.forEach(t => {
-            html += `<span class="pub-tag" style="cursor:pointer;" onclick="toggleTag('${t}')" title="Remove">${t} &times;</span>`;
-          });
-          html += `<select class="logic-select" onchange="changeLogic(this.value)">
-                     <option value="OR" ${tagLogic === 'OR' ? 'selected' : ''}>OR (Any)</option>
-                     <option value="AND" ${tagLogic === 'AND' ? 'selected' : ''}>AND (All)</option>
-                   </select>`;
-          html += `</div>`;
-        }
-
-        if (query !== "") {
-          html += `<span style="font-size:0.9rem;">Search: <strong>${pubSearch.value}</strong></span>`;
-        }
-
-        html += `<button class="back-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear</button>`;
-        html += `</div>`;
-        filterHeaderContainer.innerHTML = html;
-      }
-
-      cards.forEach(card => {
-        const textToSearch = card.getAttribute('data-search') + " " + card.innerText.toLowerCase();
-        const textMatch = textToSearch.includes(query);
-
-        let tagMatch = true;
-        if (activeTags.size > 0) {
-          const cardTags = Array.from(card.querySelectorAll('.pub-tag')).map(el => el.innerText.trim());
-          if (tagLogic === 'OR') {
-            tagMatch = Array.from(activeTags).some(t => cardTags.includes(t));
-          } else {
-            tagMatch = Array.from(activeTags).every(t => cardTags.includes(t));
-          }
-        }
-
-        if (textMatch && tagMatch) {
-          card.style.display = 'block'; 
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-
-    pubSearch.addEventListener('input', filterPubs);
+  for (const { tags } of papers) {
+    for (const tag of tags) tag.addEventListener('click', () => toggleTag(tag.textContent));
+  }
+  filterHeader.querySelector('.back-btn').addEventListener('click', () => {
+    activeTags.clear();
+    pubSearch.value = '';
+    filterPubs();
+    pubSearch.focus();
+  });
+  tagLogic.addEventListener('change', filterPubs);
+  pubSearch.addEventListener('input', filterPubs);
+  filterPubs();
 </script>
 </body>
 </html>
