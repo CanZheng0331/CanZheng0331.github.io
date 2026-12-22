@@ -1,0 +1,187 @@
+/* Scheme B: one document scrollbar, with the outline available on demand. */
+html:has(.reading) {
+  --bar-height: 62px;
+  scroll-padding-top: calc(var(--site-height, 75px) + var(--bar-height) + 18px);
+}
+.reading {
+  transition: none;
+  --bg: #f1f1f1;
+  --muted: #646464;
+  --border: #d4d4d4;
+  --panel: #e8e8e8;
+  --codefill: #e3e3e3;
+  --header-bg: #ededed;
+}
+[data-theme="dark"] .reading {
+  --bg: #292929;
+  --muted: #bcbcbc;
+  --border: #484848;
+  --panel: #222;
+  --codefill: #3a3a3a;
+  --header-bg: #2d2d2d;
+}
+.reading main.container {
+  width: min(896px, 100% - 36px);
+  padding-top: 0;
+}
+.reader {
+  font: 16px/1.85 "Segoe UI", "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere;
+}
+.reader-bar, .reader-meta:not([hidden]), .reader-info, .reader-code .code-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reader-bar {
+  position: sticky;
+  top: var(--site-height, 75px);
+  z-index: 20;
+  height: var(--bar-height);
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+}
+.reader-bar.compact { border-color: var(--border); }
+.reader-bar > a, .reader-bar strong { color: var(--fg); font-weight: 600; }
+.reader-bar > a, .reader-section, .reader-bar summary { white-space: nowrap; }
+.reader-bar i, .reader-info i, .code-head button i { margin-right: 5px; }
+.reader-section { padding-left: 14px; border-left: 1px solid var(--border); line-height: 1; }
+.reader-bar strong { display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-bar.compact strong { display: block; }
+.reader-bar strong::before { content: "›"; margin-right: 14px; color: var(--muted); }
+.reader-bar details { margin-left: auto; }
+.reader-bar summary { list-style: none; cursor: pointer; padding-block: 8px; }
+.reader-bar summary::-webkit-details-marker { display: none; }
+.reader-bar summary:hover, .reader-bar details[open] summary { color: var(--fg); }
+.reader-bar nav {
+  position: absolute;
+  right: 0;
+  top: calc(100% - 4px);
+  width: min(380px, 100%);
+  max-height: min(65dvh, 100dvh - var(--site-height, 75px) - var(--bar-height) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 5px;
+  box-shadow: var(--shadow-md);
+}
+.reader-bar nav a { display: block; padding: 7px 12px; line-height: 1.5; color: var(--muted); }
+.reader-bar nav .level-H2, .reader-bar nav .level-H1 { color: var(--fg); font-weight: 600; }
+.reader-bar nav .level-H3 { padding-left: 26px; }
+.reader-bar nav .level-H4 { padding-left: 40px; }
+.reader-bar nav :is(.level-H5,.level-H6) { padding-left: 54px; }
+.reader-bar nav a:hover, .reader-bar nav a[aria-current] {
+  color: var(--fg);
+  background: var(--codefill);
+  text-decoration: none;
+}
+.reader-bar nav a[aria-current] { box-shadow: inset 2px 0 var(--fg); }
+.reader-head { border-bottom: 1px solid var(--border); padding: 10px 0 22px; margin-bottom: 28px; }
+.reader :is(h1,h2,h3,h4) { letter-spacing: 0; line-height: 1.45; text-wrap: wrap; }
+.reader-head h1 { font-size: 30px; margin: 0; }
+.reader-meta:not([hidden]) { flex-wrap: wrap; margin-top: 12px; gap: 6px 18px; line-height: 22px; }
+.reader-info { flex-wrap: wrap; gap: 4px 0; font-size: inherit; }
+.reader-info > * { white-space: nowrap; }
+.reader-info > :not([hidden]) + *::before { content: "·"; margin-inline: 12px; font-weight: bold; }
+.reader-info a { color: inherit; }
+.reader-info a i { margin-left: 4px; font-size: .8em; }
+.reader-tags { margin-left: auto; white-space: pre-wrap; }
+
+.reader-body :is(h1,h2) { font-size: 23px; margin: 32px 0 15px; }
+.reader-body h3 { font-size: 18px; margin: 28px 0 10px; }
+.reader-body h4 { font-size: 16px; margin: 22px 0 8px; }
+.reader-body :is(h5,h6) { font-size: 1em; margin: 18px 0 8px; }
+.reader-body h2 + h3 { margin-top: 18px; }
+.reader-body :is(p,ol,ul) { margin: 12px 0; }
+.reader-body :is(ol,ul) { padding-left: 26px; }
+.reader-body li { padding-left: 4px; margin: 3px 0; }
+.reader-body li::marker { color: var(--muted); }
+.reader-body hr { margin: 26px 0; }
+.reader-body hr:has(+ :is(h2,h3)), .reader-body > hr:first-child { display: none; }
+.reader-body > :first-child { margin-top: 0; }
+.reader-body a { text-decoration: underline; text-decoration-color: var(--muted); }
+.reader-body font[color="red" i] { color: inherit; font-weight: 600; }
+.reader-body blockquote, .reader-body .example {
+  margin: 18px 0;
+  padding: 8px 16px;
+  background: var(--panel);
+  border-left: 3px solid var(--muted);
+  border-radius: 0;
+}
+.reader-body .note-toolbar button { font-size: 14px; border-radius: 4px; }
+.reader-body code, .reader-body pre { font: 15px/1.65 Consolas, "Microsoft YaHei", monospace; }
+.reader-body :not(pre) > code { background: var(--codefill); border-radius: 3px; padding: 1px 5px; }
+.reader-code { background: var(--panel); border-radius: 5px; overflow: hidden; margin: 18px 0; }
+.reader-code .code-head { gap: 8px; padding: 6px 18px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.reader-code .code-head span { text-transform: capitalize; }
+.reader-code button, .reader-zoom, .reader-image button {
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.reader-code button { margin-left: auto; padding-block: 4px; }
+.reader-code button:hover { color: var(--fg); }
+.reader-body pre {
+  overflow: auto;
+  margin: 0;
+  padding: 14px 18px 18px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.reader-code details { border: 1px solid var(--border); border-radius: 0 0 5px 5px; background: var(--bg); }
+.reader-code summary { cursor: pointer; padding: 9px 18px; font-size: 13px; color: var(--muted); }
+.reader-code details pre { white-space: pre-wrap; padding-top: 0; }
+.reader-table { overflow-x: auto; margin-block: 18px; }
+.reader-table table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.reader-table :is(th,td) { padding: 9px 15px; border: 1px solid var(--border); }
+.reader-table th { background: var(--codefill); text-align: left; }
+.reader-table td code { background: transparent; padding: 0; }
+.reader-zoom { display: block; width: 85%; margin: 24px auto 0; cursor: zoom-in; }
+.reader-zoom img { display: block; margin: auto; width: auto; height: auto; }
+.reader-body p[align="center"]:has(em) { color: var(--muted); font-size: 14px; margin-top: 0; }
+.reader-image { padding: 0; border: none; background: var(--bg); cursor: zoom-out; }
+.reader-image::backdrop { background: rgb(0 0 0 / 72%); }
+.reader-image img { display: block; width: auto; height: auto; max-height: 90dvh; object-fit: contain; }
+.reader-image button { position: absolute; top: 6px; right: 6px; background: var(--bg); width: 36px; font-size: 24px; }
+
+/* Keep inline math in the text flow, and scroll only wide display equations. */
+.reader-body mjx-container.MathJax:not([display="true"]) {
+  display: inline !important;
+  margin: 0 .08em !important;
+  white-space: nowrap;
+}
+.reader-body mjx-container[display="true"] {
+  display: block !important;
+  margin: 1.25em 0 !important;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.reader-body mjx-container[display="true"] > mjx-math { display: inline-block !important; }
+
+@media (max-width: 760px) {
+  html:has(.reading) { --bar-height: 50px; }
+  .reader { font-size: 15px; }
+  .reader-bar { gap: 9px; font-size: 13px; }
+  .reader-section { padding-left: 9px; }
+  .reader-bar.compact .reader-section { display: none; }
+  .reader-bar strong::before { margin-right: 9px; }
+  .reader-head { padding: 4px 0 14px; margin-bottom: 20px; }
+  .reader-head h1 { font-size: 24px; text-wrap: balance; }
+  .reader-meta:not([hidden]) { font-size: 12px; }
+  .reader-info > :not([hidden]) + *::before { margin-inline: 7px; }
+  .reader-tags, .reader-zoom { width: 100%; }
+  .reader-body :is(h1,h2) { font-size: 21px; margin-top: 24px; }
+  .reader-body h3 { font-size: 17px; }
+  .reader-body code, .reader-body pre { font-size: 14px; }
+  .reader-body :not(pre) > code { display: inline-block; max-width: 100%; }
+}

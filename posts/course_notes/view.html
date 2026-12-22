@@ -1,24 +1,27 @@
 <!DOCTYPE html>
 
-<html class="note-view-root" data-site-ready="false" lang="en">
+<html data-site-ready="false" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Course Note · Can Zheng</title>
 <script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="../../styles.css?v=20261221-content-width" rel="stylesheet"/>
 
+<link href="../../reader.css" rel="stylesheet"/>
+<script src="../../reader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script>
     window.MathJax = {
+      startup: { typeset: false },
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true, packages: {'[+]': ['textmacros']} },
       loader: { load: ['[tex]/textmacros'] }
     };
   </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
 <meta content="#dfdfdf" name="theme-color"/></link></head>
-<body class="note-view reader-page note-reader-page">
+<body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="header">
 <div class="navbar container">
@@ -39,20 +42,7 @@
 </div>
 </header>
 <main class="container" id="main-content">
-<article class="prose card">
-<div class="note-reader-head">
-<h1 id="note-title">Loading...</h1>
-<div class="note-meta" id="note-tags"></div>
-<a class="back-link" href="./"><i class="fas fa-arrow-left"></i> Back</a>
-</div>
-<div class="note-layout">
-<aside class="note-toc" hidden="" id="note-toc">
-<div class="note-toc-title">Contents</div>
-<nav aria-label="Course note contents" id="note-toc-list"></nav>
-</aside>
-<div id="note-content"></div>
-</div>
-</article>
+<article class="reader" hidden id="article-section"></article>
 </main>
 <footer class="footer">
 <div class="container footer-inner"><span>© <span id="year"></span> Can Zheng</span><span>Built for GitHub Pages</span></div>
@@ -73,206 +63,15 @@
       "trustworthy-gai": {
         title: "Trustworthy Generative AI",
         file: "Coursera_Trustworthy_GAI/note.md",
+        date: "2026-06-24",
         tags: ["Advanced", "AI", "Chinese", "Online Course"]
       }
     };
 
-    const noteTitle = document.getElementById("note-title");
-    const noteTags = document.getElementById("note-tags");
-    const noteContent = document.getElementById("note-content");
-    const noteToc = document.getElementById("note-toc");
-    const noteTocList = document.getElementById("note-toc-list");
-    let tocObserver = null;
-    let tocScrollHandler = null;
-
-    function escapeHtml(text) {
-      return String(text).replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[char]));
-    }
-
-    function extractMath(markdown) {
-      const chunks = [];
-      const masked = markdown.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$(?!\s)(?:\\.|[^\n$\\])+(?<!\s)(?<!\\)\$)/g, (match) => {
-        const token = `@@MATH_${chunks.length}@@`;
-        chunks.push(match);
-        return token;
-      });
-      return { masked, chunks };
-    }
-
-    function restoreMath(html, chunks) {
-      return html.replace(/@@MATH_(\d+)@@/g, (_, index) => chunks[Number(index)] || "");
-    }
-
-    function slugifyHeading(text, fallback) {
-      const slug = text.trim().toLowerCase().normalize("NFKD")
-        .replace(/[^\p{L}\p{N}\s-]/gu, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 80);
-      return slug || fallback;
-    }
-
-    function buildToc() {
-      if (tocObserver) tocObserver.disconnect();
-      if (tocScrollHandler) {
-        noteContent.removeEventListener("scroll", tocScrollHandler);
-        tocScrollHandler = null;
-      }
-      noteTocList.innerHTML = "";
-      const headings = Array.from(noteContent.querySelectorAll("h1, h2, h3, h4")).filter((heading) => {
-        return heading.textContent.trim() && heading.getClientRects().length > 0;
-      });
-      if (headings.length < 2) {
-        noteToc.hidden = true;
-        return;
-      }
-      const usedIds = new Set();
-      headings.forEach((heading, index) => {
-        const baseId = heading.id || slugifyHeading(heading.textContent, `section-${index + 1}`);
-        let uniqueId = baseId;
-        let suffix = 2;
-        while (usedIds.has(uniqueId)) {
-          uniqueId = `${baseId}-${suffix}`;
-          suffix += 1;
-        }
-        heading.id = uniqueId;
-        usedIds.add(uniqueId);
-        const level = Number(heading.tagName.slice(1));
-        const link = document.createElement("a");
-        link.href = `#${encodeURIComponent(uniqueId)}`;
-        link.className = `toc-level-${level}`;
-        link.dataset.target = uniqueId;
-        link.textContent = heading.textContent.trim();
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          noteContent.scrollTo({
-            top: Math.max(0, heading.offsetTop - noteContent.offsetTop - 12),
-            behavior: "smooth"
-          });
-          history.replaceState(null, "", `#${encodeURIComponent(uniqueId)}`);
-        });
-        noteTocList.appendChild(link);
-      });
-      noteToc.hidden = false;
-      const links = Array.from(noteTocList.querySelectorAll("a"));
-      const setActiveLink = (headingId) => {
-        let activeLink = null;
-        links.forEach((link) => {
-          const active = link.dataset.target === headingId;
-          link.classList.toggle("active", active);
-          if (active) activeLink = link;
-        });
-        if (activeLink) {
-          activeLink.scrollIntoView({ block: "nearest", inline: "nearest" });
-        }
-      };
-      const updateActiveFromScroll = () => {
-        const currentTop = noteContent.scrollTop + 24;
-        let currentHeading = headings[0];
-        headings.forEach((heading) => {
-          const headingTop = heading.offsetTop - noteContent.offsetTop;
-          if (headingTop <= currentTop) {
-            currentHeading = heading;
-          }
-        });
-        if (currentHeading) {
-          setActiveLink(currentHeading.id);
-        }
-      };
-      let tocScrollTicking = false;
-      tocScrollHandler = () => {
-        if (tocScrollTicking) return;
-        tocScrollTicking = true;
-        window.requestAnimationFrame(() => {
-          updateActiveFromScroll();
-          tocScrollTicking = false;
-        });
-      };
-      noteContent.addEventListener("scroll", tocScrollHandler, { passive: true });
-      tocObserver = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (!visible) return;
-        setActiveLink(visible.target.id);
-      }, { root: noteContent, rootMargin: "-12% 0px -70% 0px", threshold: 0.01 });
-      headings.forEach((heading) => tocObserver.observe(heading));
-      updateActiveFromScroll();
-    }
-
-    function setCourseNoteLanguage(lang) {
-      noteContent.querySelectorAll(".zh").forEach((section) => {
-        section.style.display = lang === "zh" ? "block" : "none";
-      });
-      noteContent.querySelectorAll(".en").forEach((section) => {
-        section.style.display = lang === "en" ? "block" : "none";
-      });
-      noteContent.querySelectorAll("[data-note-lang]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.noteLang === lang);
-      });
-      buildToc();
-      typesetNoteContent();
-    }
-
-    function initCourseNoteLanguageControls() {
-      noteContent.querySelectorAll("[data-note-lang]").forEach((button) => {
-        button.addEventListener("click", () => setCourseNoteLanguage(button.dataset.noteLang));
-      });
-      setCourseNoteLanguage("zh");
-    }
-
-    async function typesetNoteContent() {
-      if (!window.MathJax) return;
-      try {
-        if (MathJax.startup && MathJax.startup.promise) await MathJax.startup.promise;
-        if (MathJax.texReset) MathJax.texReset();
-        if (MathJax.typesetClear) MathJax.typesetClear([noteContent]);
-        await MathJax.typesetPromise([noteContent]);
-      } catch (err) {}
-    }
-
-    async function renderNote() {
-      const id = new URLSearchParams(window.location.search).get("id") || "trustworthy-gai";
-      const note = notes[id];
-      if (!note) {
-        noteTitle.textContent = "Course Note Not Found";
-        noteContent.innerHTML = "<p>Sorry, this course note does not exist or has been removed.</p>";
-        return;
-      }
-
-      document.title = `${note.title} · Can Zheng`;
-      noteTitle.textContent = note.title;
-      noteTags.innerHTML = note.tags.map(tag => `<span class="note-tag">${escapeHtml(tag)}</span>`).join("");
-      noteContent.scrollTop = 0;
-
-      if (note.file.toLowerCase().endsWith(".pdf")) {
-        window.location.replace(note.file);
-        return;
-      }
-
-      try {
-        const res = await fetch(note.file);
-        if (!res.ok) throw new Error(`Failed to load ${note.file}`);
-        const markdown = await res.text();
-        const { masked, chunks } = extractMath(markdown);
-        noteContent.innerHTML = restoreMath(marked.parse(masked), chunks);
-        noteContent.scrollTop = 0;
-        initCourseNoteLanguageControls();
-        await new Promise(requestAnimationFrame);
-        await typesetNoteContent();
-      } catch (err) {
-        noteContent.innerHTML = `<p style="color:red;">${escapeHtml(err.message)}</p>`;
-      }
-    }
-renderNote();
-    window.Site && window.Site.init({ titles: { zh: "课程笔记", en: "Course Notes" } });
+    const id = new URLSearchParams(location.search).get("id") || "trustworthy-gai";
+    ArticleReader.open(document.getElementById("article-section"), notes[id], {
+      back: "./", section: "Course Notes"
+    });
   </script>
 </body>
 </html>

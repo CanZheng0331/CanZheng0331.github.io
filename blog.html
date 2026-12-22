@@ -7,9 +7,12 @@
 <title>Technical Blogs · Can Zheng</title>
 <script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261221-content-width" rel="stylesheet"/>
 
+<link href="reader.css" rel="stylesheet"/>
+<script src="reader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script>
     window.MathJax = {
+      startup: { typeset: false },
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true, packages: {'[+]': ['textmacros']} },
       loader: { load: ['[tex]/textmacros'] }
     };
@@ -50,20 +53,7 @@
 <li><small class="muted">Loading and sorting by date...</small></li>
 </ul>
 </section>
-<article class="prose card" hidden="" id="article-section">
-<a class="post-back-link" href="blog.html" id="post-back-link"><i class="fas fa-arrow-left"></i> Back</a>
-<div class="post-reader-head">
-<h1 id="post-title">Loading...</h1>
-<div id="post-tags"></div>
-</div>
-<div class="post-layout">
-<aside class="post-toc" hidden="" id="post-toc">
-<div class="post-toc-title">Contents</div>
-<nav aria-label="Article contents" id="post-toc-list"></nav>
-</aside>
-<div id="post-content"></div>
-</div>
-</article>
+<article class="reader" hidden id="article-section"></article>
 </main>
 <footer class="footer">
 <div class="container footer-inner"><span>© <span id="year"></span> Can Zheng</span><span>Built for GitHub Pages</span></div>
@@ -79,16 +69,8 @@ const POSTS_INDEX = "posts/posts.json";
     const filterHeaderContainer = document.getElementById("filter-header-container");
     const listSection = document.getElementById("list-section");
     const articleSection = document.getElementById("article-section");
-    const postTitle = document.getElementById("post-title");
-    const postTags = document.getElementById("post-tags");
-    const postContent = document.getElementById("post-content");
-    const postToc = document.getElementById("post-toc");
-    const postTocList = document.getElementById("post-toc-list");
-
     let activeTags = new Set();
     let tagLogic = 'OR'; 
-    let tocObserver = null;
-    let tocScrollHandler = null;
 
     function normalizePost(post) {
       const id = post.id || post.slug;
@@ -128,22 +110,6 @@ const POSTS_INDEX = "posts/posts.json";
       });
     }
 
-    function estimateReadingTime(markdown) {
-      const text = String(markdown || "")
-        .replace(/```[\s\S]*?```/g, " ")
-        .replace(/`[^`]*`/g, " ")
-        .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
-        .replace(/\[[^\]]*]\([^)]*\)/g, " ")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/https?:\/\/\S+/g, " ")
-        .replace(/[#>*_\-~=[\](){},.!?:;'"\\/|]/g, " ");
-      const cjkMatches = text.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g) || [];
-      const latinText = text.replace(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g, " ");
-      const latinWords = (latinText.match(/[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*/g) || []).length;
-      const minutes = Math.max(1, Math.ceil((latinWords / 200) + (cjkMatches.length / 500)));
-      return `${minutes} min read${minutes > 1 ? "s" : ""}`;
-    }
-
     async function applyReadingTimes() {
       await Promise.all(posts.map(async (post) => {
         if (post.file.toLowerCase().endsWith(".pdf")) {
@@ -153,7 +119,7 @@ const POSTS_INDEX = "posts/posts.json";
         try {
           const res = await fetch(post.file);
           if (!res.ok) throw new Error(`Failed to load ${post.file}`);
-          post.readingTime = estimateReadingTime(await res.text());
+          post.readingTime = ArticleReader.estimateReadingTime(await res.text());
         } catch (err) {
           post.readingTime = "";
         }
@@ -174,262 +140,16 @@ const POSTS_INDEX = "posts/posts.json";
       renderList();
     }
 
-    function extractMath(md) {
-      const chunks = [];
-      const masked = md.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^\n$\\])+?(?<!\\)\$)/g, (match) => {
-        const token = `@@MATH_${chunks.length}@@`;
-        chunks.push(match);
-        return token;
-      });
-      return { masked, chunks };
-    }
-
-    function restoreMath(html, chunks) {
-      return html.replace(/@@MATH_(\d+)@@/g, (_, index) => {
-        const raw = chunks[Number(index)] || "";
-        if (raw.startsWith("$$") && raw.endsWith("$$")) return `\\[${raw.slice(2, -2)}\\]`;
-        if (raw.startsWith("$") && raw.endsWith("$")) return `\\(${raw.slice(1, -1)}\\)`;
-        return raw;
-      });
-    }
-
-    function slugifyHeading(text, fallback) {
-      const slug = text
-        .trim()
-        .toLowerCase()
-        .normalize("NFKD")
-        .replace(/[^\p{L}\p{N}\s-]/gu, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 80);
-      return slug || fallback;
-    }
-
-    function buildPostToc() {
-      if (tocObserver) {
-        tocObserver.disconnect();
-        tocObserver = null;
-      }
-      if (tocScrollHandler) {
-        articleSection.removeEventListener("scroll", tocScrollHandler);
-        tocScrollHandler = null;
-      }
-
-      postTocList.innerHTML = "";
-      const headings = Array.from(postContent.querySelectorAll("h1, h2, h3, h4"))
-        .filter(heading => heading.textContent.trim());
-
-      if (headings.length < 2) {
-        postToc.hidden = true;
-        return;
-      }
-
-      const usedIds = new Set();
-      headings.forEach((heading, index) => {
-        const baseId = heading.id || slugifyHeading(heading.textContent, `section-${index + 1}`);
-        let uniqueId = baseId;
-        let suffix = 2;
-        while (usedIds.has(uniqueId) || (document.getElementById(uniqueId) && document.getElementById(uniqueId) !== heading)) {
-          uniqueId = `${baseId}-${suffix}`;
-          suffix += 1;
-        }
-        heading.id = uniqueId;
-        usedIds.add(uniqueId);
-
-        const level = Number(heading.tagName.slice(1));
-        const link = document.createElement("a");
-        link.href = `#${encodeURIComponent(uniqueId)}`;
-        link.className = `toc-level-${level}`;
-        link.dataset.target = uniqueId;
-        link.textContent = heading.textContent.trim();
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          articleSection.scrollTo({
-            top: Math.max(0, heading.offsetTop - articleSection.offsetTop - 12),
-            behavior: "smooth"
-          });
-          history.replaceState(null, "", `#${encodeURIComponent(uniqueId)}`);
-        });
-        postTocList.appendChild(link);
-      });
-
-      postToc.hidden = false;
-      const links = Array.from(postTocList.querySelectorAll("a"));
-      const setActiveLink = (headingId) => {
-        let activeLink = null;
-        links.forEach(link => {
-          const active = link.dataset.target === headingId;
-          link.classList.toggle("active", active);
-          if (active) activeLink = link;
-        });
-        if (activeLink) {
-          activeLink.scrollIntoView({ block: "nearest", inline: "nearest" });
-        }
-      };
-      const updateActiveFromScroll = () => {
-        const currentTop = articleSection.scrollTop + 24;
-        let currentHeading = headings[0];
-        headings.forEach((heading) => {
-          const headingTop = heading.offsetTop - articleSection.offsetTop;
-          if (headingTop <= currentTop) {
-            currentHeading = heading;
-          }
-        });
-        if (currentHeading) {
-          setActiveLink(currentHeading.id);
-        }
-      };
-      let tocScrollTicking = false;
-      tocScrollHandler = () => {
-        if (tocScrollTicking) return;
-        tocScrollTicking = true;
-        window.requestAnimationFrame(() => {
-          updateActiveFromScroll();
-          tocScrollTicking = false;
-        });
-      };
-      articleSection.addEventListener("scroll", tocScrollHandler, { passive: true });
-
-      tocObserver = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter(entry => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (!visible) return;
-        setActiveLink(visible.target.id);
-      }, { root: articleSection, rootMargin: "-12% 0px -70% 0px", threshold: 0.01 });
-
-      headings.forEach(heading => tocObserver.observe(heading));
-      updateActiveFromScroll();
-    }
-
-    async function typesetPostContent() {
-      if (!window.MathJax) return;
-      try {
-        if (MathJax.startup && MathJax.startup.promise) await MathJax.startup.promise;
-        if (MathJax.texReset) MathJax.texReset();
-        if (MathJax.typesetClear) MathJax.typesetClear([postContent]);
-        await MathJax.typesetPromise([postContent]);
-      } catch (err) {}
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        return navigator.clipboard.writeText(text);
-      }
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.left = "-9999px";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand("copy");
-        return Promise.resolve();
-      } catch (err) {
-        return Promise.reject(err);
-      } finally {
-        textarea.remove();
-      }
-    }
-
-    function enhanceCodeBlocks() {
-      postContent.querySelectorAll("pre").forEach((pre) => {
-        if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
-        const code = pre.querySelector("code");
-        if (!code) return;
-
-        const wrapper = document.createElement("div");
-        wrapper.className = "code-block";
-        pre.parentNode.insertBefore(wrapper, pre);
-        wrapper.appendChild(pre);
-
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "copy-code-btn";
-        button.textContent = "Copy";
-        button.title = "Copy code";
-        button.setAttribute("aria-label", "Copy code");
-        button.addEventListener("click", async () => {
-          try {
-            await copyText(code.textContent || "");
-            button.textContent = "Copied";
-            button.classList.add("copied");
-            window.setTimeout(() => {
-              button.textContent = "Copy";
-              button.classList.remove("copied");
-            }, 1400);
-          } catch (err) {
-            button.textContent = "Failed";
-            window.setTimeout(() => {
-              button.textContent = "Copy";
-            }, 1400);
-          }
-        });
-        wrapper.appendChild(button);
-      });
-    }
-
-    async function renderPost(post) {
-      listSection.hidden = true;
-      articleSection.hidden = false;
-      document.documentElement.classList.add("post-view-root");
-      document.body.classList.add("post-view");
-      document.body.classList.remove('pdf-mode');
-      postToc.hidden = true;
-      postTocList.innerHTML = "";
-      document.title = `${post.title} · Can Zheng`;
-      postTitle.textContent = post.title;
-      postTags.innerHTML = post.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
-      articleSection.scrollTop = 0;
-
-      if (post.file.toLowerCase().endsWith(".pdf")) {
-         window.location.replace(post.file);
-         return;
-      } else {
-         fetch(post.file)
-          .then(r => r.text())
-          .then(async (markdown) => {
-             post.readingTime = estimateReadingTime(markdown);
-             const { masked, chunks } = extractMath(markdown);
-             const htmlMasked = marked.parse(masked);
-             const html = restoreMath(htmlMasked, chunks);
-             postContent.innerHTML = html;
-             articleSection.scrollTop = 0;
-             enhanceCodeBlocks();
-             buildPostToc();
-             await new Promise(requestAnimationFrame);
-             await typesetPostContent();
-          })
-          .catch(err => {
-             postContent.innerHTML = `<p style="color:red;">Error loading post: ${escapeHtml(err.message)}</p>`;
-          });
-      }
-    }
-
     async function renderPostRoute(postId) {
+      listSection.hidden = true;
+      const options = { back: "blog.html", section: "Technical Blogs" };
       try {
         await loadPostsIndex();
-        const post = posts.find(p => p.id === postId);
-        if (post) {
-          await renderPost(post);
-        } else {
-          listSection.hidden = true;
-          articleSection.hidden = false;
-          document.documentElement.classList.add("post-view-root");
-          document.body.classList.add("post-view");
-          postTitle.textContent = "Post Not Found";
-          postContent.innerHTML = "<p>Sorry, the requested post does not exist or has been removed.</p>";
-        }
       } catch (err) {
-        listSection.hidden = true;
-        articleSection.hidden = false;
-        document.documentElement.classList.add("post-view-root");
-        document.body.classList.add("post-view");
-        postTitle.textContent = "Unable to Load Posts";
-        postContent.innerHTML = `<p style="color:red;">${escapeHtml(err.message)}</p>`;
+        ArticleReader.open(articleSection, null, options, err.message);
+        return;
       }
+      await ArticleReader.open(articleSection, posts.find(post => post.id === postId), options);
     }
 
     function toggleTag(tag) {
@@ -545,8 +265,6 @@ const POSTS_INDEX = "posts/posts.json";
         return;
       }
 
-      document.body.classList.remove("post-view", "pdf-mode");
-      document.documentElement.classList.remove("post-view-root");
       await initializeAndSortPosts();
     }
 
