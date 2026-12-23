@@ -6,11 +6,13 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Annotated Paper Notes · Can Zheng</title>
 <script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="../../styles.css?v=20261221-content-width" rel="stylesheet"/>
+<link href="../../archive.css" rel="stylesheet"/>
+<script src="../../archive.js"></script>
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
 <meta content="#dfdfdf" name="theme-color"/></link></head>
-<body class="notes-index-page">
+<body class="archive-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="header">
 <div class="navbar container">
@@ -31,12 +33,19 @@
 </div>
 </header>
 <main class="container" id="main-content">
-<section class="section papers-hero">
-<h1 class="page-title" data-kicker="Notes">Annotated Paper Notes</h1>
-<p class="papers-intro">These are PDF-based reading notes with highlights, annotations, and margin sketches. The collection is informal and mainly maintained for my own research workflow.</p>
-<div aria-label="Paper filters" class="paper-filters">
+<section>
+<div class="archive-heading">
+<h1>Annotated Paper Notes</h1>
+<label class="archive-search">
+  <i class="fas fa-search" aria-hidden="true"></i>
+  <input id="search" type="search" aria-label="Search notes or tags" placeholder="Search notes or tags"/>
+</label>
+<button class="archive-search-toggle" type="button" aria-label="Toggle search" aria-expanded="false" aria-controls="search"><i class="fas fa-search" aria-hidden="true"></i></button>
+</div>
+<p class="archive-intro">These are PDF-based reading notes with highlights, annotations, and margin sketches. The collection is informal and mainly maintained for my own research workflow.</p>
+<div aria-label="Paper filters" class="archive-filters">
 <div class="filter-group" data-filter-group="period">
-<div class="filter-label">Year Range:</div>
+<div class="filter-label">Publication year:</div>
 <div class="filter-row">
 <button class="filter-chip active" data-value="all">All</button>
 <button class="filter-chip" data-value="earlier">Earlier</button>
@@ -67,8 +76,8 @@
 </div>
 </div>
 </div>
-<div class="paper-count" id="paper-count"></div>
-<ul class="paper-list" id="paper-list"></ul>
+<div class="archive-count" role="status" id="paper-count"></div>
+<div id="paper-list"></div>
 </section>
 </main>
 <footer class="footer">
@@ -105,64 +114,27 @@
       },
     ];
 
-    const activeFilters = {
-      period: "all",
-      field: "all",
-      category: "all"
-    };
-
-    const listEl = document.getElementById("paper-list");
-    const countEl = document.getElementById("paper-count");
-    function escapeHtml(text) {
-      return String(text).replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[char]));
-    }
+    const filters = Archive.initFilters(renderPapers);
+    const entries = papers.map(paper => ({
+      date: paper.added,
+      order: paper.addedOrder || 0,
+      title: paper.title,
+      href: paper.pdf,
+      newTab: true,
+      pdf: true,
+      source: paper.source,
+      tags: [
+        { label: paper.year, group: "period", value: paper.period },
+        ...paper.fields.map((value, i) => ({ label: paper.fieldLabels[i], group: "field", value })),
+        { label: paper.categoryLabel, group: "category", value: paper.category }
+      ]
+    })).sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order);
 
     function renderPapers() {
-      const filtered = papers.filter((paper) => {
-        return (activeFilters.period === "all" || paper.period === activeFilters.period)
-          && (activeFilters.field === "all" || (paper.fields || []).includes(activeFilters.field))
-          && (activeFilters.category === "all" || paper.category === activeFilters.category);
-      }).sort((a, b) => {
-        const dateCompare = String(b.added || "").localeCompare(String(a.added || ""));
-        return dateCompare || Number(b.addedOrder || 0) - Number(a.addedOrder || 0);
-      });
-
-      countEl.textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
-      listEl.innerHTML = filtered.map((paper) => {
-        const tags = [
-          paper.year,
-          ...(paper.fieldLabels || []),
-          paper.categoryLabel
-        ].map((tag) => `<span class="paper-tag">${escapeHtml(tag)}</span>`).join("");
-
-        return `
-        <li class="paper-item">
-          <div class="paper-line-main">
-            <a class="paper-title" href="${paper.pdf}" target="_blank" rel="noopener">${escapeHtml(paper.title)}</a>
-            <a class="paper-source" href="${paper.source}" target="_blank" rel="noopener" aria-label="Open original paper" title="Open original paper"><i class="fas fa-arrow-up-right-from-square"></i></a>
-          </div>
-          <div class="paper-line-tags"><span class="paper-added"><i class="far fa-calendar-alt" aria-hidden="true"></i> ${escapeHtml(paper.added || "")}</span>${tags}</div>
-        </li>
-        `;
-      }).join("") || '<li class="muted">No papers match the selected filters.</li>';
+      const filtered = entries.filter(item => filters.matches(item.title, item.tags));
+      document.getElementById("paper-count").textContent = filtered.length + (filtered.length === 1 ? " item" : " items");
+      Archive.render(document.getElementById("paper-list"), filtered, filters.select, "No papers match the selected filters.");
     }
-
-    document.querySelectorAll(".filter-group").forEach((group) => {
-      const groupName = group.dataset.filterGroup;
-      group.querySelectorAll(".filter-chip").forEach((button) => {
-        button.addEventListener("click", () => {
-          activeFilters[groupName] = button.dataset.value;
-          group.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("active", chip === button));
-          renderPapers();
-        });
-      });
-    });
 
     renderPapers();
     window.Site && window.Site.init({ titles: { zh: "论文阅读记录", en: "Annotated Paper Notes" } });

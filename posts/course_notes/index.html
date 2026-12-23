@@ -6,11 +6,13 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Course Notes · Can Zheng</title>
 <script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="../../styles.css?v=20261221-content-width" rel="stylesheet"/>
+<link href="../../archive.css" rel="stylesheet"/>
+<script src="../../archive.js"></script>
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
 <meta content="#dfdfdf" name="theme-color"/></link></head>
-<body class="notes-index-page">
+<body class="archive-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="header">
 <div class="navbar container">
@@ -31,10 +33,17 @@
 </div>
 </header>
 <main class="container" id="main-content">
-<section class="section course-hero">
-<h1 class="page-title" data-kicker="Notes">Course Notes</h1>
-<p class="course-intro">Notes from courses, online classes, lectures, and oral reports. Click <a href="BACK_TO_BASICS/">here</a> to visit "Back to Basics" project.</p>
-<div aria-label="Course note filters" class="course-filters">
+<section>
+<div class="archive-heading">
+<h1>Course Notes</h1>
+<label class="archive-search">
+  <i class="fas fa-search" aria-hidden="true"></i>
+  <input id="search" type="search" aria-label="Search notes or tags" placeholder="Search notes or tags"/>
+</label>
+<button class="archive-search-toggle" type="button" aria-label="Toggle search" aria-expanded="false" aria-controls="search"><i class="fas fa-search" aria-hidden="true"></i></button>
+</div>
+<p class="archive-intro">Notes from courses, online classes, lectures, and oral reports. Click <a href="BACK_TO_BASICS/">here</a> to visit "Back to Basics" project.</p>
+<div aria-label="Course note filters" class="archive-filters">
 <div class="filter-group" data-filter-group="level">
 <div class="filter-label">Level:</div>
 <div class="filter-row">
@@ -68,8 +77,8 @@
 </div>
 </div>
 </div>
-<div class="course-count" id="course-count"></div>
-<ul class="course-list" id="course-list"></ul>
+<div class="archive-count" role="status" id="course-count"></div>
+<div id="course-list"></div>
 </section>
 </main>
 <footer class="footer">
@@ -247,97 +256,52 @@
       }
     ];
 
-    const activeFilters = {
-      level: "all",
-      field: "all",
-      category: "all"
-    };
+    const { escapeHtml } = Archive;
+    const filters = Archive.initFilters(renderNotes);
 
-    const listEl = document.getElementById("course-list");
-    const countEl = document.getElementById("course-count");
-
-    function escapeHtml(text) {
-      return String(text).replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[char]));
+    function renderReferences(note) {
+      const renderRefButton = (ref) => `
+        <a class="${ref.iconOnly ? "icon-only" : ""}" href="${ref.href}" target="${ref.href.startsWith("http") ? "_blank" : "_self"}" rel="noopener" title="${escapeHtml(ref.label)}" aria-label="${escapeHtml(ref.label)}">
+          <i class="${String(ref.icon || "").includes("fa-brands") ? escapeHtml(ref.icon) : `fas ${escapeHtml(ref.icon || "fa-link")}`}"></i>${ref.iconOnly ? "" : escapeHtml(ref.label)}
+        </a>
+      `;
+      const formatGroupTitle = (title) => {
+        const match = String(title || "").match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (!match) return escapeHtml(title || "");
+        return `<span class="course-reference-professor">[${escapeHtml(match[1])}]</span> ${escapeHtml(match[2])}`;
+      };
+      const groups = note.referenceGroups || (note.references ? [{ title: "References", links: note.references }] : []);
+      return groups.map((group) => `
+        <section class="course-reference-group">
+          <strong>${formatGroupTitle(group.title)}</strong>
+          <div class="course-reference-links">
+            ${(group.links || []).map(renderRefButton).join("")}
+          </div>
+        </section>
+      `).join("");
     }
+
+    const entries = notes.map(note => ({
+      id: note.id,
+      date: note.added,
+      title: note.title,
+      href: note.primary,
+      pdf: note.type === "pdf",
+      references: renderReferences(note),
+      tags: [
+        { label: note.levelLabel, group: "level", value: note.level },
+        ...note.fields.map((value, i) => ({ label: note.fieldLabels[i], group: "field", value })),
+        ...note.categories.map((value, i) => ({ label: note.categoryLabels[i], group: "category", value }))
+      ]
+    })).sort((a, b) => b.date.localeCompare(a.date));
 
     function renderNotes() {
-      const filtered = notes.filter((note) => {
-        return (activeFilters.level === "all" || note.level === activeFilters.level)
-          && (activeFilters.field === "all" || (note.fields || []).includes(activeFilters.field))
-          && (activeFilters.category === "all" || (note.categories || []).includes(activeFilters.category));
-      }).sort((a, b) => String(b.added || "").localeCompare(String(a.added || "")));
-
-      countEl.textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
-      listEl.innerHTML = filtered.map((note) => {
-        const tags = [
-          note.levelLabel,
-          ...(note.fieldLabels || []),
-          ...(note.categoryLabels || [])
-        ].map((tag) => `<span class="course-tag">${escapeHtml(tag)}</span>`).join("");
-        const renderRefButton = (ref) => `
-          <a class="${ref.iconOnly ? "icon-only" : ""}" href="${ref.href}" target="${ref.href.startsWith("http") ? "_blank" : "_self"}" rel="noopener" title="${escapeHtml(ref.label)}" aria-label="${escapeHtml(ref.label)}">
-            <i class="${String(ref.icon || "").includes("fa-brands") ? escapeHtml(ref.icon) : `fas ${escapeHtml(ref.icon || "fa-link")}`}"></i>${ref.iconOnly ? "" : escapeHtml(ref.label)}
-          </a>
-        `;
-        const formatGroupTitle = (title) => {
-          const match = String(title || "").match(/^\[([^\]]+)\]\s*(.*)$/);
-          if (!match) return escapeHtml(title || "");
-          return `<span class="course-reference-professor">[${escapeHtml(match[1])}]</span> ${escapeHtml(match[2])}`;
-        };
-        const groups = note.referenceGroups || (note.references ? [{ title: "References", links: note.references }] : []);
-        const refs = groups.map((group) => `
-          <section class="course-reference-group">
-            <strong>${formatGroupTitle(group.title)}</strong>
-            <div class="course-reference-links">
-              ${(group.links || []).map(renderRefButton).join("")}
-            </div>
-          </section>
-        `).join("");
-        const refId = `refs-${note.id}`;
-
-        return `
-        <li class="course-item">
-          <div class="course-line-main">
-            <a class="course-title" href="${note.primary}">${escapeHtml(note.title)}</a>
-            <button class="course-toggle" type="button" aria-expanded="false" aria-controls="${refId}" title="Show references">
-              <i class="fas fa-chevron-down"></i>
-            </button>
-          </div>
-          <div class="course-line-tags"><span class="course-added"><i class="far fa-calendar-alt" aria-hidden="true"></i> ${escapeHtml(note.added || "")}</span>${tags}</div>
-          <div class="course-references" id="${refId}" hidden>
-            ${refs}
-          </div>
-        </li>
-        `;
-      }).join("") || '<li class="muted">No course notes match the selected filters.</li>';
-
-      document.querySelectorAll(".course-toggle").forEach((button) => {
-        button.addEventListener("click", () => {
-          const panel = document.getElementById(button.getAttribute("aria-controls"));
-          const expanded = button.getAttribute("aria-expanded") === "true";
-          button.setAttribute("aria-expanded", String(!expanded));
-          if (panel) panel.hidden = expanded;
-        });
-      });
+      const filtered = entries.filter(item => filters.matches(item.title, item.tags));
+      document.getElementById("course-count").textContent = filtered.length + (filtered.length === 1 ? " item" : " items");
+      Archive.render(document.getElementById("course-list"), filtered, filters.select, "No course notes match the selected filters.");
     }
 
-    document.querySelectorAll(".filter-group").forEach((group) => {
-      const groupName = group.dataset.filterGroup;
-      group.querySelectorAll(".filter-chip").forEach((button) => {
-        button.addEventListener("click", () => {
-          activeFilters[groupName] = button.dataset.value;
-          group.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("active", chip === button));
-          renderNotes();
-        });
-      });
-    });
-renderNotes();
+    renderNotes();
     window.Site && window.Site.init({ titles: { zh: "课程笔记", en: "Course Notes" } });
   </script>
 </body>

@@ -1,0 +1,139 @@
+/* The three indexes share a date rail, content column and trailing actions. */
+.archive-page:not(.reading) {
+  --bg: #f1f1f1;
+  --fg: #242424;
+  --muted: #636363;
+  --border: #d7d7d7;
+  --rule: #b9b9b9;
+  --header-bg: #ededed;
+}
+[data-theme="dark"] .archive-page:not(.reading) {
+  --bg: #292929;
+  --fg: #efefef;
+  --muted: #b7b7b7;
+  --border: #444;
+  --rule: #666;
+  --header-bg: #2d2d2d;
+}
+.archive-page:not(.reading) .navbar { min-height: 66px; }
+.archive-page:not(.reading) main.container {
+  max-width: 1080px;
+  padding: 44px 0 0;
+  font: 16px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.archive-heading, .archive-search, .archive-actions, .archive-tags, .archive-selection {
+  display: flex;
+  align-items: center;
+}
+.archive-heading { justify-content: space-between; gap: 10px; }
+.archive-heading h1, .archive-year h2 { margin: 0; letter-spacing: 0; line-height: 1.28; }
+.archive-heading h1 { font-size: 32px; font-weight: 650; }
+.archive-search {
+  border-bottom: 1px solid var(--rule);
+  gap: 10px;
+  width: 258px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.archive-search:focus-within { border-color: var(--fg); }
+.archive-search input { border: none; background: none; color: var(--fg); padding: 0; width: 100%; }
+.archive-heading button, .archive-tags button, .archive-selection button, .archive-actions :is(a,button) {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.archive-search-toggle { display: none; }
+.archive-intro { font-size: 15px; line-height: 1.8; margin: 16px 0 32px; color: var(--muted); }
+.archive-intro a, .archive-tags button:hover, .archive-selection button:hover { text-decoration: underline; }
+.archive-selection { flex-wrap: wrap; gap: 12px; font-size: 14px; margin: 0 0 18px; }
+.archive-selection button:last-child { margin-left: auto; }
+.archive-selection select { font-size: inherit; color: inherit; background: var(--bg); border: 1px solid var(--rule); }
+.archive-filters { display: grid; gap: 6px; margin: -8px 0 18px; }
+.archive-filters .filter-group { display: grid; grid-template-columns: 120px 1fr; align-items: baseline; }
+.archive-filters .filter-label { font-size: 14px; font-weight: 600; }
+.archive-filters .filter-chip {
+  box-shadow: none;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  border: none;
+  border-radius: 3px;
+  background: none;
+}
+.archive-filters .filter-chip:hover { text-decoration: underline; }
+.archive-filters .filter-chip.active { color: var(--bg); background: var(--accent); }
+.archive-count { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.archive-year {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  border-top: 1px solid var(--rule);
+  margin-bottom: 18px;
+}
+.archive-year h2 { font-size: 26px; font-weight: 600; padding-top: 16px; font-variant-numeric: tabular-nums; }
+.archive-year ul { list-style: none; padding: 0; margin: 0; }
+.archive-entry {
+  display: grid;
+  grid-template-columns: 93px minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: 16px 0;
+  gap: 10px;
+}
+.archive-entry + .archive-entry { border-top: 1px solid var(--border); }
+.archive-entry time { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.archive-details { overflow-wrap: anywhere; }
+.archive-title { display: block; color: var(--fg); font-size: 19px; font-weight: 600; line-height: 1.5; }
+.archive-tags { flex-wrap: wrap; margin-top: 5px; gap: 2px 0; overflow: hidden; }
+.archive-tags button { font-size: 14px; color: var(--muted); position: relative; margin-right: 23px; }
+.archive-tags button::before { content: "·"; position: absolute; left: -13px; }
+.archive-tags button:hover { color: var(--fg); }
+.archive-actions {
+  color: var(--muted);
+  font-size: 14px;
+  min-width: 99px;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.archive-actions i { font-size: 13px; }
+.archive-actions :is(a,button) {
+  display: inline-grid;
+  box-shadow: none;
+  transform: none;
+  place-items: center;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+}
+.archive-actions :is(a,button):is(:hover,:focus-visible) { color: var(--fg); background: var(--accent-soft); text-decoration: none; }
+.archive-entry .course-references { padding: 12px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+.archive-entry .course-references strong { text-transform: none; font-size: 14px; font-weight: 400; }
+.archive-entry .course-reference-professor { color: var(--fg); font-weight: 600; }
+.archive-entry .course-references a.icon-only { border: 0; margin: 0; }
+.archive-entry .course-references a.icon-only:hover { background: var(--accent-soft); }
+
+@media (max-width: 720px) {
+  .archive-page:not(.reading) main.container { padding-top: 22px; width: calc(100% - 36px); }
+  .archive-heading h1 { font-size: 25px; }
+  .archive-intro { font-size: 13px; margin: 12px 0 18px; line-height: 1.65; }
+  .archive-heading .archive-search-toggle { display: block; min-width: 36px; height: 36px; color: var(--muted); }
+  .archive-heading:not(.search-open) .archive-search, .archive-heading.search-open h1 { display: none; }
+  .archive-search { flex: 1; min-width: 0; }
+  .archive-search-toggle[aria-expanded="true"] i::before { content: "\00d7"; font: 22px sans-serif; }
+  .archive-filters { margin-top: 0; gap: 10px; }
+  .archive-filters .filter-group { grid-template-columns: 1fr; gap: 4px; }
+  .archive-filters .filter-row { gap: 4px; }
+  .archive-filters .filter-chip { font-size: 13px; padding: 5px 6px; }
+  .archive-year { display: block; margin-bottom: 10px; }
+  .archive-year h2 { padding-top: 14px; font-size: 21px; }
+  .archive-entry { grid-template-columns: 1fr auto; gap: 5px; padding: 12px 0; }
+  .archive-entry time, .archive-actions { font-size: 13px; min-width: 0; }
+  .archive-title { font-size: 17px; text-wrap: balance; }
+  .archive-details { grid-row: 2; grid-column: 1/-1; }
+  .archive-tags { margin-top: 4px; }
+  .archive-tags button { font-size: 12px; margin-right: 16px; }
+  .archive-tags button::before { left: -10px; }
+}

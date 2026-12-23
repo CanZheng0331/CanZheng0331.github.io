@@ -6,6 +6,8 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Technical Blogs · Can Zheng</title>
 <script>(() => { const saved = localStorage.getItem('theme'); const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = theme; })();</script><link href="styles.css?v=20261221-content-width" rel="stylesheet"/>
+<link href="archive.css" rel="stylesheet"/>
+<script src="archive.js"></script>
 
 <link href="reader.css" rel="stylesheet"/>
 <script src="reader.js"></script>
@@ -21,7 +23,7 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
 <meta content="light dark" name="color-scheme"/>
 <meta content="#dfdfdf" name="theme-color"/></link></head>
-<body class="blog-page">
+<body class="archive-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="header">
 <div class="navbar container">
@@ -42,16 +44,20 @@
 </div>
 </header>
 <main class="container" id="main-content">
-<section class="section" id="list-section">
-<h1 class="page-title" data-kicker="Writing">Technical Blogs</h1>
-<div class="blog-note">
+<section id="list-section">
+<div class="archive-heading">
+<h1>Technical Blogs</h1>
+<label class="archive-search">
+  <i class="fas fa-search" aria-hidden="true"></i>
+  <input id="search" type="search" aria-label="Search articles or tags" placeholder="Search articles or tags"/>
+</label>
+<button class="archive-search-toggle" type="button" aria-label="Toggle search" aria-expanded="false" aria-controls="search"><i class="fas fa-search" aria-hidden="true"></i></button>
+</div>
+<div class="archive-intro">
         These notes are mostly written for my own reference, so many of them are unfinished, loosely organized, and mainly written in Chinese. I will try to update at least one article every month, mostly around fragmented pieces of knowledge, so that I keep learning something new along the way. Thanks for your patience. 
       </div>
-<input class="search-box" id="search" placeholder="Search articles or tags..." type="text"/>
-<div id="filter-header-container"></div>
-<ul class="post-list" id="post-list">
-<li><small class="muted">Loading and sorting by date...</small></li>
-</ul>
+<div id="archive-filters"></div>
+<div id="post-list" aria-live="polite">Loading articles...</div>
 </section>
 <article class="reader" hidden id="article-section"></article>
 </main>
@@ -65,8 +71,8 @@ const POSTS_INDEX = "posts/posts.json";
     let posts = [];
 
     const list = document.getElementById("post-list");
-    const searchBox = document.getElementById("search");
-    const filterHeaderContainer = document.getElementById("filter-header-container");
+    const searchBox = Archive.initSearch(renderList);
+    const filterHeaderContainer = document.getElementById("archive-filters");
     const listSection = document.getElementById("list-section");
     const articleSection = document.getElementById("article-section");
     let activeTags = new Set();
@@ -89,27 +95,6 @@ const POSTS_INDEX = "posts/posts.json";
       posts = (data.posts || []).map(normalizePost).filter(post => post.id && post.title && post.file);
     }
 
-    function escapeHtml(text) {
-      return String(text).replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[char]));
-    }
-
-    function applyPostDisplayDates() {
-      posts.forEach((post) => {
-        if (post.date) {
-          post.displayDate = post.date;
-        } else {
-          post.date = "1970-01-01";
-          post.displayDate = "Date unavailable";
-        }
-      });
-    }
-
     async function applyReadingTimes() {
       await Promise.all(posts.map(async (post) => {
         if (post.file.toLowerCase().endsWith(".pdf")) {
@@ -130,13 +115,12 @@ const POSTS_INDEX = "posts/posts.json";
       try {
         await loadPostsIndex();
       } catch (err) {
-        list.innerHTML = `<li><small class="muted">${escapeHtml(err.message)}</small></li>`;
+        list.textContent = err.message;
         return;
       }
 
-      applyPostDisplayDates();
       await applyReadingTimes();
-      posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+      posts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
       renderList();
     }
 
@@ -173,37 +157,31 @@ const POSTS_INDEX = "posts/posts.json";
     }
 
     function renderList() {
-      list.innerHTML = "";
-      const textFilter = searchBox.value.toLowerCase();
-
-      if (activeTags.size === 0 && textFilter === "") {
-        filterHeaderContainer.innerHTML = ""; 
-      } else {
-        let html = `<div class="filter-header">`;
-
-        if (activeTags.size > 0) {
-          html += `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">`;
-          html += `<span style="font-weight:600; font-size:0.9rem;">Tags:</span>`;
-          activeTags.forEach(t => {
-            html += `<span class="tag" style="cursor:pointer;" data-remove-tag="${escapeHtml(t)}" title="Remove">${escapeHtml(t)} &times;</span>`;
-          });
-          html += `<select class="logic-select" onchange="changeLogic(this.value)">
-                     <option value="OR" ${tagLogic === 'OR' ? 'selected' : ''}>OR (Any)</option>
-                     <option value="AND" ${tagLogic === 'AND' ? 'selected' : ''}>AND (All)</option>
-                   </select>`;
-          html += `</div>`;
+      const textFilter = searchBox.value.trim().toLowerCase();
+      filterHeaderContainer.replaceChildren();
+      if (activeTags.size || textFilter) {
+        const selection = document.createElement("div");
+        selection.className = "archive-selection";
+        for (const tag of activeTags) {
+          const button = document.createElement("button");
+          button.textContent = tag + " ×";
+          button.onclick = () => toggleTag(tag);
+          selection.append(button);
         }
-
-        if (textFilter !== "") {
-          html += `<span style="font-size:0.9rem;">Search: <strong>${escapeHtml(searchBox.value)}</strong></span>`;
+        if (activeTags.size) {
+          const select = document.createElement("select");
+          select.setAttribute("aria-label", "Match tags");
+          select.add(new Option("OR (Any)", "OR"));
+          select.add(new Option("AND (All)", "AND"));
+          select.value = tagLogic;
+          select.onchange = () => changeLogic(select.value);
+          selection.append(select);
         }
-
-        html += `<button class="back-btn" onclick="clearFilters()"><i class="fas fa-times"></i> Clear</button>`;
-        html += `</div>`;
-        filterHeaderContainer.innerHTML = html;
-        filterHeaderContainer.querySelectorAll("[data-remove-tag]").forEach(tagEl => {
-          tagEl.onclick = () => toggleTag(tagEl.dataset.removeTag);
-        });
+        const clear = document.createElement("button");
+        clear.textContent = "Clear";
+        clear.onclick = clearFilters;
+        selection.append(clear);
+        filterHeaderContainer.append(selection);
       }
 
       const filteredPosts = posts.filter(post => {
@@ -222,38 +200,19 @@ const POSTS_INDEX = "posts/posts.json";
         return (titleMatch || tagTextMatch) && tagMatch;
       });
 
-      if (filteredPosts.length === 0) {
-        list.innerHTML = "<li><small class='muted'>No posts found.</small></li>"; return;
-      }
-
-      filteredPosts.forEach(post => {
-        const li = document.createElement("li");
-        const isPdf = post.file.toLowerCase().endsWith(".pdf");
-        const postHref = isPdf ? post.file : `blog.html?id=${post.id}`;
-        li.innerHTML = `
-          <a class="post-entry-title" href="${postHref}" ${isPdf ? 'target="_blank" rel="noopener"' : ""}>${escapeHtml(post.title)}</a>
-          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <span class="post-date"><i class="far fa-calendar-alt"></i> ${escapeHtml(post.displayDate)}</span>
-            ${post.readingTime ? `<span class="post-read-time"><i class="far fa-clock"></i> ${escapeHtml(post.readingTime)}</span>` : ""}
-            ${post.tags.map(t => `<span class="tag" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join("")}
-          </div>
-        `;
-
-        if (!isPdf) {
-          li.querySelector("a").onclick = (e) => {
-            e.preventDefault();
-            window.location.href = `blog.html?id=${post.id}`;
-          };
-        }
-
-        li.querySelectorAll(".tag").forEach(tagEl => {
-          tagEl.onclick = (e) => { 
-            e.stopPropagation(); 
-            toggleTag(tagEl.dataset.tag); 
-          };
-        });
-        list.appendChild(li);
+      const entries = filteredPosts.map(post => {
+        const pdf = post.file.toLowerCase().endsWith(".pdf");
+        return {
+          date: post.date,
+          title: post.title,
+          href: pdf ? post.file : "blog.html?id=" + encodeURIComponent(post.id),
+          pdf,
+          newTab: pdf,
+          readingTime: post.readingTime,
+          tags: post.tags.map(label => ({ label }))
+        };
       });
+      Archive.render(list, entries, tag => toggleTag(tag.label), "No posts found.");
     }
 
     async function initializeBlog() {
@@ -268,7 +227,6 @@ const POSTS_INDEX = "posts/posts.json";
       await initializeAndSortPosts();
     }
 
-    searchBox.oninput = () => renderList();
     initializeBlog();
 </script>
 </body>
